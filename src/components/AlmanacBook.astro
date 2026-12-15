@@ -106,12 +106,12 @@ const initialCardLvl = 1;
 
         <div class="top-controls-block">
           <div class="preview-and-tiers">
-            <img
-              id="main-view"
-              src={initialLevel.image}
-              alt={initialLevel.name}
-              class={`preview-image frame-${initialTower.rarity ?? 'common'}`}
-            />
+            <div
+              id="main-view-frame"
+              class={`tower-frame preview-image frame-${initialTower.rarity ?? 'common'}`}
+            >
+              <img id="main-view" src={initialLevel.image} alt={initialLevel.name} />
+            </div>
             <div class="tier-and-rarity">
               <span
                 id="rarity-badge"
@@ -273,7 +273,9 @@ const initialCardLvl = 1;
       </div>
 
       <div class="mobile-preview-row">
-        <img id="m-main-view" src={initialLevel.image} alt={initialLevel.name} class={`m-preview-img frame-${initialTower.rarity ?? 'common'}`} />
+        <div id="m-main-view-frame" class={`tower-frame m-preview-img frame-${initialTower.rarity ?? 'common'}`}>
+          <img id="m-main-view" src={initialLevel.image} alt={initialLevel.name} />
+        </div>
       </div>
 
       <div id="m-stats-list" class="mobile-stats-grid"></div>
@@ -429,6 +431,7 @@ const initialCardLvl = 1;
   const pageIndicator = document.getElementById('page-indicator')!;
   const titleEl = document.getElementById('tower-name')!;
   const mainImgEl = document.getElementById('main-view') as HTMLImageElement;
+  const mainFrameEl = document.getElementById('main-view-frame')!;
   const rarityBadgeEl = document.getElementById('rarity-badge')!;
   const statsContainer = document.getElementById('tower-stats-list')!;
   const lvlButtons = document.querySelectorAll<HTMLButtonElement>('#level-switcher .lvl-btn');
@@ -446,6 +449,7 @@ const initialCardLvl = 1;
   const mStripEl = document.getElementById('mobile-tower-strip')!;
   const mTitleEl = document.getElementById('m-tower-name')!;
   const mMainImgEl = document.getElementById('m-main-view') as HTMLImageElement;
+  const mMainFrameEl = document.getElementById('m-main-view-frame')!;
   const mStatsContainer = document.getElementById('m-stats-list')!;
   const mLvlButtons = document.querySelectorAll<HTMLButtonElement>('.m-lvl-btn');
   const mCardLvlSlider = document.getElementById('m-card-lvl-slider') as HTMLInputElement;
@@ -715,7 +719,7 @@ const initialCardLvl = 1;
     mainImgEl.src = lvlData.image;
     mainImgEl.alt = lvlData.name;
     const frameClass = `frame-${tower.rarity ?? 'common'}`;
-    mainImgEl.className = `preview-image ${frameClass}`;
+    mainFrameEl.className = `tower-frame preview-image ${frameClass}`;
 
     if (tower.rarityLabel) {
       rarityBadgeEl.textContent = tower.rarityLabel;
@@ -738,7 +742,7 @@ const initialCardLvl = 1;
     mTitleEl.textContent = lvlData.name;
     mMainImgEl.src = lvlData.image;
     mMainImgEl.alt = lvlData.name;
-    mMainImgEl.className = `m-preview-img ${frameClass}`;
+    mMainFrameEl.className = `tower-frame m-preview-img ${frameClass}`;
     mStatsContainer.innerHTML = renderMainStatsHtml(lvlData.stats);
     mLvlButtons.forEach((btn) => {
       btn.classList.toggle('is-active', Number(btn.dataset.mLvl) === selectedLevel);
@@ -778,7 +782,7 @@ const initialCardLvl = 1;
       tower.levels.forEach((lvl) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `thumb-card frame-${tower.rarity ?? 'common'}`;
+        btn.className = `thumb-card tower-frame frame-${tower.rarity ?? 'common'}`;
         if (tower.id === selectedTowerId && lvl.level === selectedLevel) {
           btn.classList.add('is-selected');
         }
@@ -817,11 +821,13 @@ const initialCardLvl = 1;
     filtered.forEach((tower) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `m-strip-card frame-${tower.rarity ?? 'common'}`;
+      btn.className = 'm-strip-card';
       if (tower.id === selectedTowerId) btn.classList.add('is-selected');
       btn.dataset.towerId = tower.id;
       btn.innerHTML = `
-        <img src="${tower.levels[0].image}" alt="${tower.baseName}" />
+        <span class="tower-frame m-strip-frame frame-${tower.rarity ?? 'common'}">
+          <img src="${tower.levels[0].image}" alt="${tower.baseName}" />
+        </span>
         <span>${tower.baseName}</span>
       `;
       btn.addEventListener('click', () => {
@@ -1119,72 +1125,73 @@ const initialCardLvl = 1;
     z-index: 15;
   }
 
-  /* Marcos por rareza (estilo cartas del juego): azul / verde claro / morado / oro */
+  /* Marcos por rareza: imagen del marco superpuesta sobre la imagen de la torre */
   :global(.frame-common) {
-    --fr-light: #8fe3ff;
-    --fr-mid: #2c9fe6;
-    --fr-dark: #0d5797;
-    --fr-glow: rgba(70, 185, 255, 0.85);
+    --frame-img: url('/assets/icons/marco-common.webp');
+    --fr-glow: rgba(70, 185, 255, 0.9);
   }
 
   :global(.frame-rare) {
-    --fr-light: #b6f8da;
-    --fr-mid: #3fd39c;
-    --fr-dark: #138461;
-    --fr-glow: rgba(80, 235, 170, 0.85);
+    --frame-img: url('/assets/icons/marco-rare.webp');
+    --fr-glow: rgba(80, 235, 170, 0.9);
   }
 
   :global(.frame-epic) {
-    --fr-light: #f3b6ff;
-    --fr-mid: #c24fe8;
-    --fr-dark: #6f1a9c;
-    --fr-glow: rgba(210, 100, 255, 0.85);
+    --frame-img: url('/assets/icons/marco-epic.webp');
+    --fr-glow: rgba(210, 100, 255, 0.9);
   }
 
   :global(.frame-legendary) {
-    --fr-light: #fff3a6;
-    --fr-mid: #f6b91d;
-    --fr-dark: #a86a06;
-    --fr-glow: rgba(255, 205, 50, 0.9);
+    --frame-img: url('/assets/icons/marco-legendary.webp');
+    --fr-glow: rgba(255, 205, 50, 0.95);
+  }
+
+  :global(.tower-frame) {
+    position: relative;
+    display: block;
+    aspect-ratio: 1932 / 2112;
+    padding: 0;
+    border: none;
+    background: none;
+  }
+
+  /* La imagen ocupa el hueco interior del marco */
+  :global(.tower-frame > img) {
+    position: absolute;
+    top: 9%;
+    left: 9.5%;
+    width: 81%;
+    height: 82%;
+    object-fit: cover;
+    display: block;
+    border-radius: 12%;
+  }
+
+  :global(.tower-frame::after) {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--frame-img) center / 100% 100% no-repeat;
+    pointer-events: none;
   }
 
   :global(.thumb-card) {
     width: 5.2cqw;
-    aspect-ratio: 1 / 1;
-    padding: 0.3cqw;
-    background: linear-gradient(160deg, var(--fr-light) 0%, var(--fr-mid) 45%, var(--fr-dark) 100%);
-    border: 0.1cqw solid var(--fr-dark);
-    border-radius: 0.6cqw;
-    box-shadow:
-      inset 0 0.12cqw 0 rgba(255, 255, 255, 0.55),
-      inset 0 -0.12cqw 0 rgba(0, 0, 0, 0.25),
-      -0.22cqw 0.25cqw 0.4cqw rgba(0, 0, 0, 0.38);
-    transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+    filter: drop-shadow(-0.22cqw 0.25cqw 0.3cqw rgba(0, 0, 0, 0.38));
+    transition: transform 0.16s ease, filter 0.16s ease;
     cursor: pointer;
-  }
-
-  :global(.thumb-card img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    border-radius: 0.32cqw;
   }
 
   :global(.thumb-card:hover),
   :global(.thumb-card:focus-visible) {
     transform: scale(1.09);
-    filter: brightness(1.08);
+    filter: brightness(1.08) drop-shadow(-0.22cqw 0.25cqw 0.3cqw rgba(0, 0, 0, 0.38));
     z-index: 25;
   }
 
-  /* Seleccionada: conserva el color de su rareza + aro claro, brillo y zoom */
+  /* Seleccionada: brillo del color de su rareza y zoom */
   :global(.thumb-card.is-selected) {
-    box-shadow:
-      inset 0 0.12cqw 0 rgba(255, 255, 255, 0.55),
-      0 0 0 0.16cqw #fff6d2,
-      0 0 1.1cqw 0.2cqw var(--fr-glow),
-      -0.22cqw 0.25cqw 0.4cqw rgba(0, 0, 0, 0.45);
+    filter: drop-shadow(0 0 0.45cqw var(--fr-glow)) drop-shadow(0 0 0.15cqw #fff6d2);
     transform: scale(1.1);
     z-index: 22;
   }
@@ -1270,15 +1277,8 @@ const initialCardLvl = 1;
 
   .preview-image {
     width: 6.4cqw;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    padding: 0.32cqw;
-    border-radius: 0.65cqw;
-    border: 0.1cqw solid var(--fr-dark);
-    background: linear-gradient(160deg, var(--fr-light) 0%, var(--fr-mid) 45%, var(--fr-dark) 100%);
-    box-shadow:
-      inset 0 0.12cqw 0 rgba(255, 255, 255, 0.55),
-      0 0.3cqw 0.7cqw rgba(0, 0, 0, 0.32);
+    flex-shrink: 0;
+    filter: drop-shadow(0 0.3cqw 0.5cqw rgba(0, 0, 0, 0.32));
   }
 
   .tier-and-rarity {
@@ -1771,14 +1771,8 @@ const initialCardLvl = 1;
       box-shadow: 0 0 12px var(--gold-glow);
     }
 
-    :global(.m-strip-card img) {
+    :global(.m-strip-frame) {
       width: 58px;
-      height: 58px;
-      padding: 3px;
-      border-radius: 9px;
-      object-fit: cover;
-      border: 1px solid var(--fr-dark);
-      background: linear-gradient(160deg, var(--fr-light) 0%, var(--fr-mid) 45%, var(--fr-dark) 100%);
     }
 
     :global(.m-strip-card span) {
@@ -1878,12 +1872,7 @@ const initialCardLvl = 1;
 
     .m-preview-img {
       width: 112px;
-      height: 112px;
-      padding: 5px;
-      border-radius: 14px;
-      border: 1px solid var(--fr-dark);
-      background: linear-gradient(160deg, var(--fr-light) 0%, var(--fr-mid) 45%, var(--fr-dark) 100%);
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.3));
     }
 
     .mobile-stats-grid {
