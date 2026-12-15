@@ -1,21 +1,25 @@
 {
-  "name": "kr_battles",
+  "name": "kr-battles-almanac",
+  "type": "module",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Directorio y Almanaque comunitario de Kingdom Rush Battles",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "astro": "astro"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/FabricioMessa/WebPage_KRB.git"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/FabricioMessa/WebPage_KRB/issues"
+  "dependencies": {
+    "astro": "^7.5.1"
   },
-  "homepage": "https://github.com/FabricioMessa/WebPage_KRB#readme"
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.8.2"
+  }
 }

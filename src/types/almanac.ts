@@ -1,0 +1,105 @@
+import type { GrowthCurve } from '../utils/statScaling';
+
+export type TowerCategory = 'ranged' | 'magic' | 'artillery' | 'barrack';
+
+export type CardRarity = 'common' | 'rare' | 'epic' | 'legendary';
+
+export type TierRank = 'S' | 'A' | 'B' | 'C';
+
+export interface SkillStatDef {
+  icon: string;
+  label: string;
+  /** Fixed text value (e.g. "3s", "20%", "Físico") when the stat does not scale with card level */
+  fixedValue?: string;
+  /** Optional fixed text per tower construction tier [Nv.1, Nv.2, Nv.3] */
+  fixedValuesByTier?: [string, string, string];
+  /** Base value at recordedAtCardLevel when independent of tower tier */
+  baseValue?: number;
+  /** Base values per tower construction tier [Nv.1, Nv.2, Nv.3] (used by Skill 1, and Skill 4 on Legendaries) */
+  baseValuesByTier?: [number, number, number];
+  curve?: GrowthCurve;
+  /** Optional custom exponential multiplier per card level (e.g. 1.09 for +9%/lvl) */
+  customRate?: number;
+  /** Optional linear additive increment per card level (e.g. 0.2 for +0.2s per level) */
+  linearStep?: number;
+  /** Optional card level at which linear progression stops changing (e.g. 12 when cost caps at lvl 12) */
+  capAtLevel?: number;
+  decimals?: number;
+  suffix?: string;
+  /** Card levels where the stat uses `milestoneRate`/`milestoneStep` instead of its normal rate */
+  milestoneLevels?: number[];
+  /** Same as `milestoneLevels` but per tower construction tier [Nv.1, Nv.2, Nv.3] */
+  milestoneLevelsByTier?: [number[], number[], number[]];
+  /** Multiplier applied on milestone levels (e.g. 1.05) */
+  milestoneRate?: number;
+  /** Additive change applied on milestone levels (e.g. -5 gold) */
+  milestoneStep?: number;
+}
+
+export interface TowerSkillDef {
+  id: string;
+  name: string;
+  kind: 'skill' | 'passive';
+  icon: string;
+  cost?: number;
+  /** True when the skill is active across Tower Levels 1, 2, 3 and scales with construction tier */
+  scalesWithTowerTier?: boolean;
+  unlockNote?: string;
+  /** Optional text description (useful for passives that describe an effect) */
+  description?: string;
+  stats: SkillStatDef[];
+}
+
+export interface TowerLevelStats {
+  level: 1 | 2 | 3;
+  name: string;
+  image: string;
+  cost: number;
+  // Barrack / troop stats
+  unitCount?: number;
+  health?: number;
+  healthRate?: number;
+  armor?: string;
+  meleeSpeed?: number;
+  meleeMinDmg?: number;
+  meleeMaxDmg?: number;
+  // Ranged / magic / artillery stats
+  atkSpeed?: number;
+  atkSpeedIcon?: 'ranged' | 'melee';
+  minDmg?: number;
+  maxDmg?: number;
+  isAreaDamage?: boolean;
+  damageType?: string;
+  range?: number;
+}
+
+export interface TowerEntry {
+  id: string;
+  baseName: string;
+  rarity?: CardRarity;
+  /** Card level at which the numbers in `levels` were recorded (defaults to 11 if omitted) */
+  recordedAtCardLevel?: number;
+  tier: TierRank;
+  category: TowerCategory;
+  levels: [TowerLevelStats, TowerLevelStats, TowerLevelStats];
+  skills?: TowerSkillDef[];
+}
+
+export interface ScalableStatItem {
+  icon: string;
+  label: string;
+  fixedValue?: string;
+  recordedValue?: number;
+  curve?: GrowthCurve;
+  customRate?: number;
+  recordedAtLevel?: number;
+}
+
+export interface HeroEntry {
+  id: string;
+  name: string;
+  title: string;
+  image: string;
+  role: string;
+  tier: TierRank;
+}

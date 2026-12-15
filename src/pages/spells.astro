@@ -1,0 +1,22 @@
+---
+import SectionShell from '../components/SectionShell.astro';
+---
+
+<SectionShell
+  title="Grimorio de Hechizos"
+  subtitle="Habilidades mágicas y refuerzos tácticos de batalla"
+>
+  <p class="coming-soon">
+    Esta sección ya está conectada a la arquitectura modular en <code>src/pages/spells.astro</code>.
+    Solo necesitas agregar tu archivo <code>src/data/spells.ts</code> para poblar el catálogo de hechizos.
+  </p>
+</SectionShell>
+
+<style>
+  .coming-soon {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+</style>

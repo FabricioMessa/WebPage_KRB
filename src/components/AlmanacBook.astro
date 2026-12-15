@@ -1,0 +1,1988 @@
+---
+import { TOWERS } from '../data/towers';
+import { buildTowerStatsList, CATEGORY_META, RARITY_LABELS } from '../data/statConfig';
+import { computeScaledStat } from '../utils/statScaling';
+
+const clientPayload = TOWERS.map((tower) => ({
+  id: tower.id,
+  baseName: tower.baseName,
+  rarity: tower.rarity ?? null,
+  rarityLabel: tower.rarity ? RARITY_LABELS[tower.rarity] : null,
+  recordedAtCardLevel: tower.recordedAtCardLevel ?? 11,
+  tier: tower.tier,
+  category: tower.category,
+  categoryLabel: CATEGORY_META[tower.category].label,
+  levels: tower.levels.map((lvl) => ({
+    level: lvl.level,
+    key: `${tower.id}-${lvl.level}`,
+    name: lvl.name,
+    image: lvl.image,
+    stats: buildTowerStatsList(tower, lvl),
+  })),
+  skills: tower.skills ?? [],
+}));
+
+const initialTower = clientPayload[0];
+const initialLevel = initialTower.levels[0];
+const initialCardLvl = 1;
+---
+
+<!-- Escena de escritorio / tablet horizontal (proporción exacta 3024x1700 / 2675x1504) -->
+<main class="stage-viewport desktop-almanac" aria-label="Almanaque de Torres y Enemigos">
+  <div class="book-stage">
+    <img
+      src="/assets/ui/almanac-bg.webp"
+      alt="Almanaque abierto"
+      class="book-bg"
+      width="2675"
+      height="1504"
+    />
+
+    <!-- Separadores superiores dibujados en el libro (Torres / Enemigos / Arenas) -->
+    <button
+      type="button"
+      class="bookmark-tab tab-towers is-active"
+      data-section-tab="towers"
+      aria-label="Sección de Torres"
+    ></button>
+
+    <button
+      type="button"
+      class="bookmark-tab tab-enemies"
+      data-section-tab="enemies"
+      aria-label="Sección de Enemigos"
+    ></button>
+
+    <button
+      type="button"
+      class="bookmark-tab tab-worlds"
+      data-section-tab="worlds"
+      aria-label="Sección de Escenarios y Arenas"
+    ></button>
+
+    <!-- Medallón de cierre estilo Kingdom Rush (esquina superior derecha del libro) -->
+    <a
+      href="/"
+      class="close-medallion"
+      aria-label="Cerrar almanaque y volver al campamento"
+    >
+      ✕
+    </a>
+
+    <!-- ==================== SECCIÓN TORRES ==================== -->
+    <div id="desktop-towers-view" class="book-content-layer">
+      <!-- Hoja Izquierda -->
+      <h1 id="left-page-title" class="left-title">Torres</h1>
+
+      <div class="category-filters" role="tablist" aria-label="Filtrar por tipo de torre">
+        <button type="button" class="filter-pill is-active" data-filter="all">Todas</button>
+        <button type="button" class="filter-pill" data-filter="ranged">Distancia</button>
+        <button type="button" class="filter-pill" data-filter="magic">Magia</button>
+        <button type="button" class="filter-pill" data-filter="artillery">Artillería</button>
+        <button type="button" class="filter-pill" data-filter="barrack">Cuartel</button>
+      </div>
+
+      <!-- Cuadrícula 4 columnas × 3 niveles -->
+      <div id="almanac-grid" class="almanac-grid" aria-label="Miniaturas de torres"></div>
+
+      <!-- Controles sobre las flechas dibujadas en la hoja izquierda -->
+      <button
+        type="button"
+        id="btn-prev-page"
+        class="page-arrow arrow-prev"
+        aria-label="Página anterior"
+      ></button>
+      <button
+        type="button"
+        id="btn-next-page"
+        class="page-arrow arrow-next"
+        aria-label="Página siguiente"
+      ></button>
+      <span id="page-indicator" class="page-indicator">1 / 6</span>
+
+      <!-- Hoja Derecha: Centrada exactamente en el área clara del pergamino (57.2% a 81.2%) -->
+      <section class="right-page-panel" aria-live="polite">
+        <h2 id="tower-name" class="right-title">{initialLevel.name}</h2>
+
+        <div class="top-controls-block">
+          <div class="preview-and-tiers">
+            <img
+              id="main-view"
+              src={initialLevel.image}
+              alt={initialLevel.name}
+              class={`preview-image frame-${initialTower.rarity ?? 'common'}`}
+            />
+            <div class="tier-and-rarity">
+              <span
+                id="rarity-badge"
+                class={`rarity-badge rarity-${initialTower.rarity ?? 'common'} ${initialTower.rarityLabel ? '' : 'is-hidden'}`}
+              >
+                {initialTower.rarityLabel ?? ''}
+              </span>
+              <div id="level-switcher" class="level-switcher" aria-label="Cambiar nivel de construcción">
+                <button type="button" class="lvl-btn is-active" data-lvl="1">Nv. 1</button>
+                <button type="button" class="lvl-btn" data-lvl="2">Nv. 2</button>
+                <button type="button" class="lvl-btn" data-lvl="3">Nv. 3</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Control de Nivel de Carta (1 al 15) -->
+          <div class="card-level-bar">
+            <div class="card-level-header">
+              <span class="card-lvl-title">Nivel de Carta: <strong id="card-lvl-num">1</strong> <small>/ 15</small></span>
+              <div class="card-lvl-presets">
+                <button type="button" class="preset-btn is-active" data-card-preset="1">1</button>
+                <button type="button" class="preset-btn" data-card-preset="5">5</button>
+                <button type="button" class="preset-btn" data-card-preset="10">10</button>
+                <button type="button" class="preset-btn" data-card-preset="15">15</button>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="card-lvl-slider"
+              class="card-lvl-slider"
+              min="1"
+              max="15"
+              step="1"
+              value="1"
+              aria-label="Seleccionar nivel de carta del 1 al 15"
+            />
+          </div>
+        </div>
+
+        <!-- Estadísticas principales centradas -->
+        <div id="tower-stats-list" class="stats-grid">
+          {
+            initialLevel.stats.map((st) => {
+              const scaled =
+                st.recordedValue !== undefined
+                  ? computeScaledStat(
+                      st.recordedValue,
+                      initialCardLvl,
+                      st.curve ?? 'damage15',
+                      st.recordedAtLevel ?? 1,
+                      st.customRate
+                    )
+                  : null;
+              return (
+                <div class="stat-item">
+                  <img src={st.icon} alt={st.label} class="stat-icon" />
+                  <div class="stat-details">
+                    <span class="stat-label">{st.label}</span>
+                    <span class="stat-value">
+                      {scaled ? scaled.value : st.fixedValue}
+                      {scaled && scaled.nextDelta !== null && (
+                        <em class="stat-delta">+{scaled.nextDelta}</em>
+                      )}
+                    </span>
+                  </div>
+                </div>
+              );
+            })
+          }
+        </div>
+
+        <!-- Área inferior señalada: Iconos de Habilidades y sus estadísticas por nivel -->
+        <div id="skills-panel" class="skills-panel">
+          <div id="skills-icons-row" class="skills-icons-row" role="tablist" aria-label="Habilidades de la torre"></div>
+          <div id="skill-detail-box" class="skill-detail-box">
+            <div class="skill-detail-header">
+              <h3 id="skill-title" class="skill-title"></h3>
+              <span id="skill-meta" class="skill-meta"></span>
+            </div>
+            <p id="skill-desc" class="skill-desc is-hidden"></p>
+            <div id="skill-stats-grid" class="stats-grid skill-stats-grid"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== SECCIÓN ENEMIGOS ==================== -->
+    <div id="desktop-enemies-view" class="book-content-layer is-hidden">
+      <h2 class="left-title">Enemigos</h2>
+      <div class="enemies-empty-left">
+        <p>El bestiario de enemigos de <strong>Kingdom Rush Battles</strong> está en preparación.</p>
+        <span>Pronto podrás consultar vida, resistencias, velocidad y habilidades de cada criatura.</span>
+      </div>
+      <div class="right-page-panel enemies-empty-right">
+        <h2 class="right-title">Registro de Amenazas</h2>
+        <p>Usa los separadores superiores del libro para cambiar entre <strong>Torres</strong>, <strong>Enemigos</strong> y <strong>Arenas</strong>.</p>
+      </div>
+    </div>
+
+    <!-- ==================== SECCIÓN ARENAS / MAPAS (PESTAÑA VERDE) ==================== -->
+    <div id="desktop-worlds-view" class="book-content-layer is-hidden">
+      <h2 class="left-title">Arenas</h2>
+      <div class="enemies-empty-left">
+        <p>El atlas de arenas y escenarios de <strong>Kingdom Rush Battles</strong> está en preparación.</p>
+        <span>Pronto podrás explorar los mapas, rutas de oleadas y mecánicas especiales de cada región.</span>
+      </div>
+      <div class="right-page-panel enemies-empty-right">
+        <h2 class="right-title">Atlas del Reino</h2>
+        <p>Usa los separadores superiores del libro para cambiar entre <strong>Torres</strong>, <strong>Enemigos</strong> y <strong>Arenas</strong>.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ==================== VISTA MÓVIL VERTICAL (< 768px) ==================== -->
+<section class="mobile-almanac" aria-label="Almanaque móvil">
+  <header class="mobile-header">
+    <a href="/" class="mobile-back">← Campamento</a>
+    <h1>Almanaque</h1>
+  </header>
+
+  <div class="mobile-tabs">
+    <button type="button" class="m-section-btn is-active" data-m-section="towers">Torres</button>
+    <button type="button" class="m-section-btn" data-m-section="enemies">Enemigos</button>
+    <button type="button" class="m-section-btn" data-m-section="worlds">Arenas</button>
+  </div>
+
+  <div id="mobile-towers-pane" class="mobile-pane">
+    <div class="mobile-filters">
+      <button type="button" class="m-filter-pill is-active" data-m-filter="all">Todas</button>
+      <button type="button" class="m-filter-pill" data-m-filter="ranged">Distancia</button>
+      <button type="button" class="m-filter-pill" data-m-filter="magic">Magia</button>
+      <button type="button" class="m-filter-pill" data-m-filter="artillery">Artillería</button>
+      <button type="button" class="m-filter-pill" data-m-filter="barrack">Cuartel</button>
+    </div>
+
+    <div id="mobile-tower-strip" class="mobile-tower-strip"></div>
+
+    <article class="mobile-detail-card">
+      <h2 id="m-tower-name">{initialLevel.name}</h2>
+
+      <div class="mobile-level-tabs">
+        <button type="button" class="m-lvl-btn is-active" data-m-lvl="1">Nivel 1</button>
+        <button type="button" class="m-lvl-btn" data-m-lvl="2">Nivel 2</button>
+        <button type="button" class="m-lvl-btn" data-m-lvl="3">Nivel 3</button>
+      </div>
+
+      <div class="mobile-card-lvl-box">
+        <div class="m-card-lvl-row">
+          <span>Nivel de Carta: <strong id="m-card-lvl-num">1</strong> / 15</span>
+          <div class="m-presets">
+            <button type="button" class="m-preset-btn is-active" data-m-preset="1">1</button>
+            <button type="button" class="m-preset-btn" data-m-preset="5">5</button>
+            <button type="button" class="m-preset-btn" data-m-preset="10">10</button>
+            <button type="button" class="m-preset-btn" data-m-preset="15">15</button>
+          </div>
+        </div>
+        <input type="range" id="m-card-lvl-slider" min="1" max="15" step="1" value="1" />
+      </div>
+
+      <div class="mobile-preview-row">
+        <img id="m-main-view" src={initialLevel.image} alt={initialLevel.name} class={`m-preview-img frame-${initialTower.rarity ?? 'common'}`} />
+      </div>
+
+      <div id="m-stats-list" class="mobile-stats-grid"></div>
+
+      <div id="m-skills-panel" class="m-skills-panel">
+        <div id="m-skills-icons-row" class="m-skills-icons-row"></div>
+        <div class="m-skill-box">
+          <div class="m-skill-head">
+            <h3 id="m-skill-title"></h3>
+            <span id="m-skill-meta"></span>
+          </div>
+          <p id="m-skill-desc" class="m-skill-desc is-hidden"></p>
+          <div id="m-skill-stats-grid" class="mobile-stats-grid"></div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div id="mobile-enemies-pane" class="mobile-pane is-hidden">
+    <div class="mobile-detail-card">
+      <h2>Bestiario de Enemigos</h2>
+      <p style="margin-top:0.5rem;font-weight:700;color:var(--ink-muted);">
+        Próximamente: estadísticas completas de enemigos, armadura física, resistencia mágica y velocidad.
+      </p>
+    </div>
+  </div>
+
+  <div id="mobile-worlds-pane" class="mobile-pane is-hidden">
+    <div class="mobile-detail-card">
+      <h2>Atlas de Arenas</h2>
+      <p style="margin-top:0.5rem;font-weight:700;color:var(--ink-muted);">
+        Próximamente: mapas, escenarios y modificadores especiales de cada arena del juego.
+      </p>
+    </div>
+  </div>
+</section>
+
+<script id="towers-data" type="application/json" set:html={JSON.stringify(clientPayload)} />
+
+<script>
+  import {
+    CURVE_RATES,
+    computeLinearStat,
+    computeMilestoneStat,
+    computeScaledStat,
+    type GrowthCurve,
+  } from '../utils/statScaling';
+
+  interface ScalableStat {
+    icon: string;
+    label: string;
+    fixedValue?: string;
+    recordedValue?: number;
+    curve?: GrowthCurve;
+    customRate?: number;
+    recordedAtLevel?: number;
+  }
+
+  interface SkillStat {
+    icon: string;
+    label: string;
+    fixedValue?: string;
+    fixedValuesByTier?: [string, string, string];
+    baseValue?: number;
+    baseValuesByTier?: [number, number, number];
+    curve?: GrowthCurve;
+    customRate?: number;
+    linearStep?: number;
+    capAtLevel?: number;
+    decimals?: number;
+    suffix?: string;
+    milestoneLevels?: number[];
+    milestoneLevelsByTier?: [number[], number[], number[]];
+    milestoneRate?: number;
+    milestoneStep?: number;
+  }
+
+  interface SkillDef {
+    id: string;
+    name: string;
+    kind: 'skill' | 'passive';
+    icon: string;
+    cost?: number;
+    scalesWithTowerTier?: boolean;
+    unlockNote?: string;
+    description?: string;
+    stats: SkillStat[];
+  }
+
+  interface LevelData {
+    level: 1 | 2 | 3;
+    key: string;
+    name: string;
+    image: string;
+    stats: ScalableStat[];
+  }
+
+  interface TowerPayload {
+    id: string;
+    baseName: string;
+    rarity: string | null;
+    rarityLabel: string | null;
+    recordedAtCardLevel: number;
+    tier: string;
+    category: string;
+    categoryLabel: string;
+    levels: LevelData[];
+    skills: SkillDef[];
+  }
+
+  type AlmanacSection = 'towers' | 'enemies' | 'worlds';
+
+  const rawJson = document.getElementById('towers-data')?.textContent ?? '[]';
+  const ALL_TOWERS: TowerPayload[] = JSON.parse(rawJson);
+  const TOWERS_PER_PAGE = 4;
+
+  let activeSection: AlmanacSection = 'towers';
+  let activeCategory = 'all';
+  let currentPage = 0;
+  let selectedTowerId = ALL_TOWERS[0]?.id ?? 'archer';
+  let selectedLevel: 1 | 2 | 3 = 1;
+  let selectedCardLevel = 1;
+  let selectedSkillIndex = 0;
+
+  function getFilteredTowers(): TowerPayload[] {
+    if (activeCategory === 'all') return ALL_TOWERS;
+    return ALL_TOWERS.filter((t) => t.category === activeCategory);
+  }
+
+  // Restore deep link from ?unit=archer-3&clvl=13 if present
+  const params = new URLSearchParams(window.location.search);
+  const unitParam = params.get('unit');
+  if (unitParam) {
+    const match = unitParam.match(/^([a-z]+)-([123])$/);
+    if (match) {
+      const foundIdx = ALL_TOWERS.findIndex((t) => t.id === match[1]);
+      if (foundIdx !== -1) {
+        selectedTowerId = match[1];
+        selectedLevel = Number(match[2]) as 1 | 2 | 3;
+        currentPage = Math.floor(foundIdx / TOWERS_PER_PAGE);
+      }
+    }
+  }
+  const clvlParam = Number(params.get('clvl'));
+  if (clvlParam >= 1 && clvlParam <= 15) {
+    selectedCardLevel = Math.floor(clvlParam);
+  }
+
+  // DOM Elements (Desktop)
+  const gridEl = document.getElementById('almanac-grid')!;
+  const prevBtn = document.getElementById('btn-prev-page') as HTMLButtonElement;
+  const nextBtn = document.getElementById('btn-next-page') as HTMLButtonElement;
+  const pageIndicator = document.getElementById('page-indicator')!;
+  const titleEl = document.getElementById('tower-name')!;
+  const mainImgEl = document.getElementById('main-view') as HTMLImageElement;
+  const rarityBadgeEl = document.getElementById('rarity-badge')!;
+  const statsContainer = document.getElementById('tower-stats-list')!;
+  const lvlButtons = document.querySelectorAll<HTMLButtonElement>('#level-switcher .lvl-btn');
+  const cardLvlSlider = document.getElementById('card-lvl-slider') as HTMLInputElement;
+  const cardLvlNumEl = document.getElementById('card-lvl-num')!;
+  const cardPresetBtns = document.querySelectorAll<HTMLButtonElement>('.preset-btn');
+  const skillsPanelEl = document.getElementById('skills-panel')!;
+  const skillsIconsRowEl = document.getElementById('skills-icons-row')!;
+  const skillTitleEl = document.getElementById('skill-title')!;
+  const skillMetaEl = document.getElementById('skill-meta')!;
+  const skillDescEl = document.getElementById('skill-desc')!;
+  const skillStatsGridEl = document.getElementById('skill-stats-grid')!;
+
+  // DOM Elements (Mobile)
+  const mStripEl = document.getElementById('mobile-tower-strip')!;
+  const mTitleEl = document.getElementById('m-tower-name')!;
+  const mMainImgEl = document.getElementById('m-main-view') as HTMLImageElement;
+  const mStatsContainer = document.getElementById('m-stats-list')!;
+  const mLvlButtons = document.querySelectorAll<HTMLButtonElement>('.m-lvl-btn');
+  const mCardLvlSlider = document.getElementById('m-card-lvl-slider') as HTMLInputElement;
+  const mCardLvlNumEl = document.getElementById('m-card-lvl-num')!;
+  const mPresetBtns = document.querySelectorAll<HTMLButtonElement>('.m-preset-btn');
+  const mSkillsPanelEl = document.getElementById('m-skills-panel')!;
+  const mSkillsIconsRowEl = document.getElementById('m-skills-icons-row')!;
+  const mSkillTitleEl = document.getElementById('m-skill-title')!;
+  const mSkillMetaEl = document.getElementById('m-skill-meta')!;
+  const mSkillDescEl = document.getElementById('m-skill-desc')!;
+  const mSkillStatsGridEl = document.getElementById('m-skill-stats-grid')!;
+
+  function syncUrl() {
+    const url = new URL(window.location.href);
+    url.searchParams.set('unit', `${selectedTowerId}-${selectedLevel}`);
+    url.searchParams.set('clvl', String(selectedCardLevel));
+    window.history.replaceState({}, '', url);
+  }
+
+  function renderMainStatsHtml(stats: ScalableStat[]): string {
+    return stats
+      .map((st) => {
+        let valHtml = st.fixedValue ?? '';
+        if (st.recordedValue !== undefined) {
+          const scaled = computeScaledStat(
+            st.recordedValue,
+            selectedCardLevel,
+            st.curve ?? 'damage15',
+            st.recordedAtLevel ?? 11,
+            st.customRate
+          );
+          const deltaHtml =
+            scaled.nextDelta !== null ? ` <em class="stat-delta">+${scaled.nextDelta}</em>` : '';
+          valHtml = `${scaled.value}${deltaHtml}`;
+        }
+        return `
+          <div class="stat-item">
+            <img src="${st.icon}" alt="${st.label}" class="stat-icon" loading="lazy" />
+            <div class="stat-details">
+              <span class="stat-label">${st.label}</span>
+              <span class="stat-value">${valHtml}</span>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  function renderSkillStatsHtml(stats: SkillStat[], recordedAtLevel: number): string {
+    const tierIdx = selectedLevel - 1;
+    return stats
+      .map((st) => {
+        const resolvedFixed = st.fixedValuesByTier ? st.fixedValuesByTier[tierIdx] : st.fixedValue;
+        const resolvedBase = st.baseValuesByTier ? st.baseValuesByTier[tierIdx] : st.baseValue;
+
+        let valHtml = resolvedFixed ?? '';
+        if (resolvedBase !== undefined) {
+          const suffix = st.suffix ?? '';
+          const milestones = st.milestoneLevelsByTier
+            ? st.milestoneLevelsByTier[tierIdx]
+            : st.milestoneLevels;
+          if (milestones !== undefined) {
+            const normalRate = st.customRate ?? CURVE_RATES[st.curve ?? 'damage15'];
+            const ms = computeMilestoneStat(
+              resolvedBase,
+              selectedCardLevel,
+              normalRate,
+              milestones,
+              st.milestoneRate ?? 1,
+              st.milestoneStep
+            );
+            const d = ms.nextDelta;
+            const deltaHtml =
+              d !== null && d !== 0
+                ? ` <em class="stat-delta">${d > 0 ? '+' : ''}${d}${suffix}</em>`
+                : '';
+            valHtml = `${ms.value}${suffix}${deltaHtml}`;
+          } else if (st.linearStep !== undefined) {
+            const lin = computeLinearStat(
+              resolvedBase,
+              selectedCardLevel,
+              st.linearStep,
+              recordedAtLevel,
+              st.decimals ?? 1,
+              st.capAtLevel
+            );
+            const signPrefix = st.linearStep >= 0 ? '+' : '';
+            const deltaHtml =
+              lin.nextDeltaText !== null
+                ? ` <em class="stat-delta">${signPrefix}${lin.nextDeltaText}${suffix}</em>`
+                : '';
+            valHtml = `${lin.valueText}${suffix}${deltaHtml}`;
+          } else {
+            const scaled = computeScaledStat(
+              resolvedBase,
+              selectedCardLevel,
+              st.curve ?? 'damage15',
+              recordedAtLevel,
+              st.customRate
+            );
+            const deltaHtml =
+              scaled.nextDelta !== null
+                ? ` <em class="stat-delta">+${scaled.nextDelta}</em>`
+                : '';
+            valHtml = `${scaled.value}${suffix}${deltaHtml}`;
+          }
+        }
+        return `
+          <div class="stat-item">
+            <img src="${st.icon}" alt="${st.label}" class="stat-icon" loading="lazy" />
+            <div class="stat-details">
+              <span class="stat-label">${st.label}</span>
+              <span class="stat-value">${valHtml}</span>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  function renderSkillsSection(tower: TowerPayload) {
+    const skills = tower.skills ?? [];
+    if (skills.length === 0) {
+      skillsPanelEl.classList.add('is-hidden');
+      mSkillsPanelEl.classList.add('is-hidden');
+      return;
+    }
+
+    skillsPanelEl.classList.remove('is-hidden');
+    mSkillsPanelEl.classList.remove('is-hidden');
+
+    if (selectedSkillIndex >= skills.length) {
+      selectedSkillIndex = 0;
+    }
+
+    const activeSkill = skills[selectedSkillIndex];
+
+    const romanBadges = ['I', 'II', 'III', 'IV', 'P1', 'P2'];
+    let insertedDesktopDivider = false;
+    let insertedMobileDivider = false;
+
+    // Desktop skill & passive icon buttons (Skills | Passives)
+    skillsIconsRowEl.innerHTML = '';
+    skillsIconsRowEl.classList.toggle('is-crowded', skills.length >= 6);
+    skills.forEach((sk, idx) => {
+      if (sk.kind === 'passive' && !insertedDesktopDivider && idx > 0) {
+        const div = document.createElement('span');
+        div.className = 'skills-divider';
+        div.setAttribute('aria-hidden', 'true');
+        skillsIconsRowEl.appendChild(div);
+        insertedDesktopDivider = true;
+      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `skill-hex-btn ${sk.kind === 'passive' ? 'is-passive' : ''} ${idx === selectedSkillIndex ? 'is-active' : ''}`;
+      btn.setAttribute('aria-label', sk.name);
+      const img = document.createElement('img');
+      img.src = sk.icon;
+      img.alt = sk.name;
+      img.addEventListener('error', () => {
+        const badgeLabel = sk.kind === 'passive' ? 'P' : (romanBadges[idx] ?? String(idx + 1));
+        btn.innerHTML = `<span class="skill-fallback-hex">${badgeLabel}</span>`;
+      });
+      btn.appendChild(img);
+      btn.addEventListener('click', () => {
+        selectedSkillIndex = idx;
+        renderSkillsSection(tower);
+      });
+      skillsIconsRowEl.appendChild(btn);
+    });
+
+    // Mobile skill & passive icon buttons
+    mSkillsIconsRowEl.innerHTML = '';
+    skills.forEach((sk, idx) => {
+      if (sk.kind === 'passive' && !insertedMobileDivider && idx > 0) {
+        const div = document.createElement('span');
+        div.className = 'm-skills-divider';
+        div.setAttribute('aria-hidden', 'true');
+        mSkillsIconsRowEl.appendChild(div);
+        insertedMobileDivider = true;
+      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `m-skill-hex-btn ${sk.kind === 'passive' ? 'is-passive' : ''} ${idx === selectedSkillIndex ? 'is-active' : ''}`;
+      btn.setAttribute('aria-label', sk.name);
+      const img = document.createElement('img');
+      img.src = sk.icon;
+      img.alt = sk.name;
+      img.addEventListener('error', () => {
+        const badgeLabel = sk.kind === 'passive' ? 'P' : (romanBadges[idx] ?? String(idx + 1));
+        btn.innerHTML = `<span class="skill-fallback-hex">${badgeLabel}</span>`;
+      });
+      btn.appendChild(img);
+      btn.addEventListener('click', () => {
+        selectedSkillIndex = idx;
+        renderSkillsSection(tower);
+      });
+      mSkillsIconsRowEl.appendChild(btn);
+    });
+
+    const metaParts: string[] = [];
+    if (activeSkill.cost !== undefined) metaParts.push(`Costo: ${activeSkill.cost}`);
+    else if (activeSkill.kind === 'passive') metaParts.push('Pasiva');
+    if (activeSkill.scalesWithTowerTier) metaParts.push(`Torre Nv. ${selectedLevel}`);
+    else if (activeSkill.unlockNote) metaParts.push(activeSkill.unlockNote);
+    const metaText = metaParts.join(' · ');
+
+    skillTitleEl.textContent = activeSkill.name;
+    skillMetaEl.textContent = metaText;
+    if (activeSkill.description) {
+      skillDescEl.textContent = activeSkill.description;
+      skillDescEl.classList.remove('is-hidden');
+    } else {
+      skillDescEl.classList.add('is-hidden');
+    }
+    skillStatsGridEl.classList.toggle('is-compact', activeSkill.stats.length > 6);
+    skillStatsGridEl.classList.toggle('is-ultra-compact', activeSkill.stats.length >= 10);
+    statsContainer.classList.toggle(
+      'is-compact',
+      activeSkill.stats.length >= 10 ||
+        (tower.levels[selectedLevel - 1]?.stats.length ?? 0) > 8
+    );
+    skillStatsGridEl.classList.toggle('is-hidden', activeSkill.stats.length === 0);
+    skillStatsGridEl.innerHTML = renderSkillStatsHtml(
+      activeSkill.stats,
+      tower.recordedAtCardLevel
+    );
+
+    mSkillTitleEl.textContent = activeSkill.name;
+    mSkillMetaEl.textContent = metaText;
+    if (activeSkill.description) {
+      mSkillDescEl.textContent = activeSkill.description;
+      mSkillDescEl.classList.remove('is-hidden');
+    } else {
+      mSkillDescEl.classList.add('is-hidden');
+    }
+    mSkillStatsGridEl.classList.toggle('is-hidden', activeSkill.stats.length === 0);
+    mSkillStatsGridEl.innerHTML = renderSkillStatsHtml(
+      activeSkill.stats,
+      tower.recordedAtCardLevel
+    );
+  }
+
+  function syncCardLevelControls() {
+    cardLvlSlider.value = String(selectedCardLevel);
+    cardLvlNumEl.textContent = String(selectedCardLevel);
+    cardPresetBtns.forEach((b) => {
+      b.classList.toggle('is-active', Number(b.dataset.cardPreset) === selectedCardLevel);
+    });
+
+    mCardLvlSlider.value = String(selectedCardLevel);
+    mCardLvlNumEl.textContent = String(selectedCardLevel);
+    mPresetBtns.forEach((b) => {
+      b.classList.toggle('is-active', Number(b.dataset.mPreset) === selectedCardLevel);
+    });
+  }
+
+  function renderRightPage() {
+    const tower = ALL_TOWERS.find((t) => t.id === selectedTowerId) ?? ALL_TOWERS[0];
+    if (!tower) return;
+    const lvlData = tower.levels.find((l) => l.level === selectedLevel) ?? tower.levels[0];
+
+    syncCardLevelControls();
+
+    // Desktop detail update
+    titleEl.textContent = lvlData.name;
+    mainImgEl.src = lvlData.image;
+    mainImgEl.alt = lvlData.name;
+    const frameClass = `frame-${tower.rarity ?? 'common'}`;
+    mainImgEl.className = `preview-image ${frameClass}`;
+
+    if (tower.rarityLabel) {
+      rarityBadgeEl.textContent = tower.rarityLabel;
+      rarityBadgeEl.className = `rarity-badge rarity-${tower.rarity ?? 'common'}`;
+    } else {
+      rarityBadgeEl.className = 'rarity-badge is-hidden';
+    }
+
+    statsContainer.classList.toggle(
+      'is-compact',
+      lvlData.stats.length > 10 || (tower.skills.length > 0 && lvlData.stats.length > 8)
+    );
+    statsContainer.innerHTML = renderMainStatsHtml(lvlData.stats);
+
+    lvlButtons.forEach((btn) => {
+      btn.classList.toggle('is-active', Number(btn.dataset.lvl) === selectedLevel);
+    });
+
+    // Mobile detail update
+    mTitleEl.textContent = lvlData.name;
+    mMainImgEl.src = lvlData.image;
+    mMainImgEl.alt = lvlData.name;
+    mMainImgEl.className = `m-preview-img ${frameClass}`;
+    mStatsContainer.innerHTML = renderMainStatsHtml(lvlData.stats);
+    mLvlButtons.forEach((btn) => {
+      btn.classList.toggle('is-active', Number(btn.dataset.mLvl) === selectedLevel);
+    });
+
+    // Skills area
+    renderSkillsSection(tower);
+
+    // Highlight active thumbnail on left grid & mobile strip
+    gridEl.querySelectorAll<HTMLButtonElement>('.thumb-card').forEach((card) => {
+      const isMatch =
+        card.dataset.towerId === selectedTowerId &&
+        Number(card.dataset.level) === selectedLevel;
+      card.classList.toggle('is-selected', isMatch);
+    });
+
+    mStripEl.querySelectorAll<HTMLButtonElement>('.m-strip-card').forEach((card) => {
+      card.classList.toggle('is-selected', card.dataset.towerId === selectedTowerId);
+    });
+
+    syncUrl();
+  }
+
+  function renderLeftGrid() {
+    const filtered = getFilteredTowers();
+    const totalPages = Math.max(1, Math.ceil(filtered.length / TOWERS_PER_PAGE));
+    if (currentPage >= totalPages) currentPage = totalPages - 1;
+
+    const slice = filtered.slice(
+      currentPage * TOWERS_PER_PAGE,
+      currentPage * TOWERS_PER_PAGE + TOWERS_PER_PAGE
+    );
+
+    gridEl.innerHTML = '';
+
+    slice.forEach((tower, colIndex) => {
+      tower.levels.forEach((lvl) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `thumb-card frame-${tower.rarity ?? 'common'}`;
+        if (tower.id === selectedTowerId && lvl.level === selectedLevel) {
+          btn.classList.add('is-selected');
+        }
+        btn.style.gridColumn = String(colIndex + 1);
+        btn.style.gridRow = String(lvl.level);
+        btn.dataset.towerId = tower.id;
+        btn.dataset.level = String(lvl.level);
+        btn.setAttribute('aria-label', lvl.name);
+
+        const img = document.createElement('img');
+        img.src = lvl.image;
+        img.alt = lvl.name;
+        btn.appendChild(img);
+
+        btn.addEventListener('click', () => {
+          if (selectedTowerId !== tower.id) {
+            selectedSkillIndex = 0;
+          }
+          selectedTowerId = tower.id;
+          selectedLevel = lvl.level;
+          renderRightPage();
+        });
+
+        gridEl.appendChild(btn);
+      });
+    });
+
+    prevBtn.disabled = currentPage <= 0;
+    nextBtn.disabled = currentPage >= totalPages - 1;
+    pageIndicator.textContent = `${currentPage + 1} / ${totalPages}`;
+  }
+
+  function renderMobileStrip() {
+    const filtered = getFilteredTowers();
+    mStripEl.innerHTML = '';
+    filtered.forEach((tower) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `m-strip-card frame-${tower.rarity ?? 'common'}`;
+      if (tower.id === selectedTowerId) btn.classList.add('is-selected');
+      btn.dataset.towerId = tower.id;
+      btn.innerHTML = `
+        <img src="${tower.levels[0].image}" alt="${tower.baseName}" />
+        <span>${tower.baseName}</span>
+      `;
+      btn.addEventListener('click', () => {
+        if (selectedTowerId !== tower.id) {
+          selectedSkillIndex = 0;
+        }
+        selectedTowerId = tower.id;
+        renderRightPage();
+      });
+      mStripEl.appendChild(btn);
+    });
+  }
+
+  // Pagination events
+  prevBtn.addEventListener('click', () => {
+    if (currentPage > 0) {
+      currentPage--;
+      renderLeftGrid();
+    }
+  });
+
+  nextBtn.addEventListener('click', () => {
+    const totalPages = Math.ceil(getFilteredTowers().length / TOWERS_PER_PAGE);
+    if (currentPage < totalPages - 1) {
+      currentPage++;
+      renderLeftGrid();
+    }
+  });
+
+  // Construction Tier buttons (1 / 2 / 3)
+  lvlButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedLevel = Number(btn.dataset.lvl) as 1 | 2 | 3;
+      renderRightPage();
+    });
+  });
+
+  mLvlButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedLevel = Number(btn.dataset.mLvl) as 1 | 2 | 3;
+      renderRightPage();
+    });
+  });
+
+  // Card Level slider & presets (1..15)
+  cardLvlSlider.addEventListener('input', () => {
+    selectedCardLevel = Number(cardLvlSlider.value);
+    renderRightPage();
+  });
+
+  mCardLvlSlider.addEventListener('input', () => {
+    selectedCardLevel = Number(mCardLvlSlider.value);
+    renderRightPage();
+  });
+
+  cardPresetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedCardLevel = Number(btn.dataset.cardPreset);
+      renderRightPage();
+    });
+  });
+
+  mPresetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedCardLevel = Number(btn.dataset.mPreset);
+      renderRightPage();
+    });
+  });
+
+  // Category filters
+  function applyCategoryFilter(cat: string) {
+    activeCategory = cat;
+    currentPage = 0;
+    const filtered = getFilteredTowers();
+    if (filtered.length > 0 && !filtered.some((t) => t.id === selectedTowerId)) {
+      selectedTowerId = filtered[0].id;
+      selectedLevel = 1;
+      selectedSkillIndex = 0;
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('.filter-pill').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.filter === cat);
+    });
+    document.querySelectorAll<HTMLButtonElement>('.m-filter-pill').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.mFilter === cat);
+    });
+
+    renderLeftGrid();
+    renderMobileStrip();
+    renderRightPage();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.filter-pill').forEach((btn) => {
+    btn.addEventListener('click', () => applyCategoryFilter(btn.dataset.filter ?? 'all'));
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.m-filter-pill').forEach((btn) => {
+    btn.addEventListener('click', () => applyCategoryFilter(btn.dataset.mFilter ?? 'all'));
+  });
+
+  // Section tabs (Torres vs Enemigos vs Arenas)
+  function switchSection(sec: AlmanacSection) {
+    activeSection = sec;
+    document.querySelectorAll<HTMLButtonElement>('.bookmark-tab').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.sectionTab === sec);
+    });
+    document.querySelectorAll<HTMLButtonElement>('.m-section-btn').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.mSection === sec);
+    });
+
+    document.getElementById('desktop-towers-view')?.classList.toggle('is-hidden', sec !== 'towers');
+    document.getElementById('desktop-enemies-view')?.classList.toggle('is-hidden', sec !== 'enemies');
+    document.getElementById('desktop-worlds-view')?.classList.toggle('is-hidden', sec !== 'worlds');
+    document.getElementById('mobile-towers-pane')?.classList.toggle('is-hidden', sec !== 'towers');
+    document.getElementById('mobile-enemies-pane')?.classList.toggle('is-hidden', sec !== 'enemies');
+    document.getElementById('mobile-worlds-pane')?.classList.toggle('is-hidden', sec !== 'worlds');
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.bookmark-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      switchSection((btn.dataset.sectionTab as AlmanacSection) ?? 'towers');
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.m-section-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      switchSection((btn.dataset.mSection as AlmanacSection) ?? 'towers');
+    });
+  });
+
+  // Keyboard navigation
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      window.location.href = '/';
+    } else if (activeSection === 'towers' && e.key === 'ArrowLeft') {
+      prevBtn.click();
+    } else if (activeSection === 'towers' && e.key === 'ArrowRight') {
+      nextBtn.click();
+    }
+  });
+
+  // Initial render
+  renderLeftGrid();
+  renderMobileStrip();
+  renderRightPage();
+</script>
+
+<style>
+  .is-hidden {
+    display: none !important;
+  }
+
+  .book-stage {
+    position: relative;
+    aspect-ratio: 2675 / 1504;
+    width: min(100vw, calc(100dvh * 2675 / 1504));
+    container-type: inline-size;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9);
+  }
+
+  .book-bg {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+  }
+
+  .book-content-layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Separadores superiores dibujados en almanac-bg.webp */
+  .bookmark-tab {
+    position: absolute;
+    z-index: 30;
+    border-radius: 0.4cqw 0.4cqw 0 0;
+    transition: box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+
+  .tab-towers {
+    left: 22.8%;
+    top: 2.2%;
+    width: 6.2%;
+    height: 11.2%;
+  }
+
+  .tab-enemies {
+    left: 29.8%;
+    top: 0.8%;
+    width: 6.4%;
+    height: 12.2%;
+  }
+
+  .tab-worlds {
+    left: 37.3%;
+    top: 1.5%;
+    width: 6.4%;
+    height: 11.4%;
+  }
+
+  .bookmark-tab:hover,
+  .bookmark-tab:focus-visible {
+    box-shadow: inset 0 0 0 0.22cqw var(--gold-bright), 0 0 14px var(--gold-glow);
+  }
+
+  .bookmark-tab.is-active {
+    box-shadow: inset 0 -0.3cqw 0 var(--gold-bright);
+  }
+
+  /* Medallón de cierre estilo Kingdom Rush */
+  .close-medallion {
+    position: absolute;
+    right: 9.2%;
+    top: 10.6%;
+    width: 3.1cqw;
+    height: 3.1cqw;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #7d7f85 0%, #3d3f44 75%, #232428 100%);
+    border: 0.22cqw solid #aeb2ba;
+    box-shadow: 0 0.35cqw 0.9cqw rgba(0, 0, 0, 0.75);
+    color: #f3f4f6;
+    font-weight: 900;
+    font-size: 1.35cqw;
+    display: grid;
+    place-items: center;
+    z-index: 40;
+    transition: transform 0.18s ease, filter 0.18s ease;
+  }
+
+  .close-medallion:hover,
+  .close-medallion:focus-visible {
+    transform: scale(1.1);
+    filter: brightness(1.18);
+  }
+
+  /* ==================== HOJA IZQUIERDA ==================== */
+  .left-title {
+    position: absolute;
+    top: 16.5%;
+    left: 35.8%;
+    transform: translateX(-50%);
+    font-family: var(--font-hand);
+    font-size: 2.9cqw;
+    font-weight: 700;
+    color: var(--ink-primary);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .category-filters {
+    position: absolute;
+    top: 22.3%;
+    left: 21.8%;
+    width: 27.2%;
+    display: flex;
+    justify-content: center;
+    gap: 0.35cqw;
+    z-index: 20;
+  }
+
+  .filter-pill {
+    font-family: var(--font-hand);
+    font-size: 1.15cqw;
+    font-weight: 700;
+    color: var(--ink-muted);
+    padding: 0.1cqw 0.55cqw;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition: all 0.16s ease;
+  }
+
+  .filter-pill:hover {
+    color: var(--ink-dark);
+    background: rgba(74, 47, 27, 0.08);
+  }
+
+  .filter-pill.is-active {
+    color: var(--parchment-light);
+    background: var(--ink-primary);
+    border-color: var(--ink-dark);
+  }
+
+  .almanac-grid {
+    position: absolute;
+    top: 26.8%;
+    left: 22.4%;
+    width: 26.2%;
+    height: 46.8%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    place-items: center;
+    gap: 0.8cqw 0.7cqw;
+    z-index: 15;
+  }
+
+  /* Marcos por rareza (estilo cartas del juego): azul / verde claro / morado / oro */
+  :global(.frame-common) {
+    --fr-light: #8fe3ff;
+    --fr-mid: #2c9fe6;
+    --fr-dark: #0d5797;
+    --fr-glow: rgba(70, 185, 255, 0.85);
+  }
+
+  :global(.frame-rare) {
+    --fr-light: #b6f8da;
+    --fr-mid: #3fd39c;
+    --fr-dark: #138461;
+    --fr-glow: rgba(80, 235, 170, 0.85);
+  }
+
+  :global(.frame-epic) {
+    --fr-light: #f3b6ff;
+    --fr-mid: #c24fe8;
+    --fr-dark: #6f1a9c;
+    --fr-glow: rgba(210, 100, 255, 0.85);
+  }
+
+  :global(.frame-legendary) {
+    --fr-light: #fff3a6;
+    --fr-mid: #f6b91d;
+    --fr-dark: #a86a06;
+    --fr-glow: rgba(255, 205, 50, 0.9);
+  }
+
+  :global(.thumb-card) {
+    width: 5.2cqw;
+    aspect-ratio: 1 / 1;
+    padding: 0.3cqw;
+    background: linear-gradient(160deg, var(--fr-light) 0%, var(--fr-mid) 45%, var(--fr-dark) 100%);
+    border: 0.1cqw solid var(--fr-dark);
+    border-radius: 0.6cqw;
+    box-shadow:
+      inset 0 0.12cqw 0 rgba(255, 255, 255, 0.55),
+      inset 0 -0.12cqw 0 rgba(0, 0, 0, 0.25),
+      -0.22cqw 0.25cqw 0.4cqw rgba(0, 0, 0, 0.38);
+    transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+    cursor: pointer;
+  }
+
+  :global(.thumb-card img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 0.32cqw;
+  }
+
+  :global(.thumb-card:hover),
+  :global(.thumb-card:focus-visible) {
+    transform: scale(1.09);
+    filter: brightness(1.08);
+    z-index: 25;
+  }
+
+  /* Seleccionada: conserva el color de su rareza + aro claro, brillo y zoom */
+  :global(.thumb-card.is-selected) {
+    box-shadow:
+      inset 0 0.12cqw 0 rgba(255, 255, 255, 0.55),
+      0 0 0 0.16cqw #fff6d2,
+      0 0 1.1cqw 0.2cqw var(--fr-glow),
+      -0.22cqw 0.25cqw 0.4cqw rgba(0, 0, 0, 0.45);
+    transform: scale(1.1);
+    z-index: 22;
+  }
+
+  .page-arrow {
+    position: absolute;
+    top: 76.5%;
+    width: 2.5%;
+    height: 4.4%;
+    z-index: 30;
+    border-radius: 0.3cqw;
+    transition: box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+
+  .arrow-prev {
+    left: 33.7%;
+  }
+
+  .arrow-next {
+    left: 36.5%;
+  }
+
+  .page-arrow:not(:disabled):hover,
+  .page-arrow:not(:disabled):focus-visible {
+    box-shadow: 0 0 0 0.18cqw var(--gold-bright), 0 0 10px var(--gold-glow);
+  }
+
+  .page-arrow:disabled {
+    cursor: default;
+    background-color: rgba(244, 226, 178, 0.58);
+  }
+
+  .page-indicator {
+    position: absolute;
+    top: 76.9%;
+    left: 39.8%;
+    font-family: var(--font-hand);
+    font-size: 1.4cqw;
+    font-weight: 700;
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+
+  /* ==================== HOJA DERECHA (CENTRADA EN ÁREA CLARA: 57.2% a 81.2%) ==================== */
+  .right-page-panel {
+    position: absolute;
+    top: 17.0%;
+    left: 57.2%;
+    width: 24.0%;
+    height: 67.8%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--ink-primary);
+    font-family: var(--font-hand);
+  }
+
+  .right-title {
+    width: 100%;
+    font-size: 1.85cqw;
+    font-weight: 700;
+    color: var(--ink-primary);
+    text-align: center;
+    line-height: 1.05;
+    margin-bottom: 0.55cqw;
+  }
+
+  .top-controls-block {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45cqw;
+    margin-bottom: 0.55cqw;
+  }
+
+  .preview-and-tiers {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85cqw;
+  }
+
+  .preview-image {
+    width: 6.4cqw;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    padding: 0.32cqw;
+    border-radius: 0.65cqw;
+    border: 0.1cqw solid var(--fr-dark);
+    background: linear-gradient(160deg, var(--fr-light) 0%, var(--fr-mid) 45%, var(--fr-dark) 100%);
+    box-shadow:
+      inset 0 0.12cqw 0 rgba(255, 255, 255, 0.55),
+      0 0.3cqw 0.7cqw rgba(0, 0, 0, 0.32);
+  }
+
+  .tier-and-rarity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35cqw;
+  }
+
+  .rarity-badge {
+    font-family: var(--font-hand);
+    font-size: 1.0cqw;
+    font-weight: 700;
+    padding: 0.05cqw 0.65cqw;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+    border: 0.1cqw solid rgba(74, 47, 27, 0.35);
+    background: rgba(120, 110, 95, 0.16);
+    color: var(--ink-dark);
+  }
+
+  .rarity-common {
+    background: rgba(45, 160, 230, 0.2);
+    border-color: rgba(13, 87, 151, 0.5);
+    color: #0d4a80;
+  }
+
+  .rarity-rare {
+    background: rgba(63, 211, 156, 0.22);
+    border-color: rgba(19, 132, 97, 0.5);
+    color: #0f6247;
+  }
+
+  .rarity-epic {
+    background: rgba(145, 60, 210, 0.18);
+    border-color: rgba(115, 40, 175, 0.45);
+    color: #5a1c87;
+  }
+
+  .rarity-legendary {
+    background: rgba(235, 165, 20, 0.28);
+    border-color: rgba(185, 120, 0, 0.6);
+    color: #6b3f00;
+  }
+
+  .level-switcher {
+    display: flex;
+    gap: 0.32cqw;
+  }
+
+  .lvl-btn {
+    font-family: var(--font-hand);
+    font-size: 1.05cqw;
+    font-weight: 700;
+    padding: 0.06cqw 0.55cqw;
+    border-radius: 0.32cqw;
+    border: 0.1cqw solid rgba(74, 47, 27, 0.35);
+    color: var(--ink-primary);
+    background: rgba(255, 248, 225, 0.5);
+    transition: all 0.15s ease;
+  }
+
+  .lvl-btn:hover {
+    background: rgba(255, 248, 225, 0.9);
+  }
+
+  .lvl-btn.is-active {
+    background: var(--ink-primary);
+    color: var(--parchment-light);
+    border-color: var(--ink-dark);
+  }
+
+  /* Barra de Nivel de Carta (1-15) estilo pergamino */
+  .card-level-bar {
+    width: 88%;
+    background: rgba(186, 146, 86, 0.16);
+    border: 0.09cqw solid rgba(74, 47, 27, 0.25);
+    border-radius: 0.45cqw;
+    padding: 0.25cqw 0.65cqw 0.32cqw;
+    display: flex;
+    flex-direction: column;
+    gap: 0.18cqw;
+  }
+
+  .card-level-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-lvl-title {
+    font-size: 1.05cqw;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .card-lvl-title strong {
+    font-size: 1.22cqw;
+    color: var(--ink-dark);
+  }
+
+  .card-lvl-presets {
+    display: flex;
+    gap: 0.22cqw;
+  }
+
+  .preset-btn {
+    font-family: var(--font-hand);
+    font-size: 0.92cqw;
+    font-weight: 700;
+    padding: 0.02cqw 0.42cqw;
+    border-radius: 0.25cqw;
+    background: rgba(255, 248, 225, 0.55);
+    border: 0.08cqw solid rgba(74, 47, 27, 0.3);
+    color: var(--ink-primary);
+    line-height: 1.1;
+  }
+
+  .preset-btn.is-active {
+    background: var(--ink-primary);
+    color: var(--parchment-light);
+  }
+
+  .card-lvl-slider {
+    width: 100%;
+    height: 0.38cqw;
+    accent-color: var(--ink-primary);
+    cursor: pointer;
+  }
+
+  /* Cuadrícula de estadísticas centrada simétricamente en el área clara */
+  .stats-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(8.6cqw, max-content));
+    justify-content: center;
+    gap: 0.28cqw 1.5cqw;
+    text-align: left;
+  }
+
+  .stats-grid.is-compact {
+    gap: 0.14cqw 1.1cqw;
+  }
+
+  :global(.stat-item) {
+    display: flex;
+    align-items: center;
+    gap: 0.45cqw;
+  }
+
+  :global(.stat-icon) {
+    width: 1.42cqw;
+    height: 1.42cqw;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  .stats-grid.is-compact :global(.stat-icon) {
+    width: 1.18cqw;
+    height: 1.18cqw;
+  }
+
+  :global(.stat-details) {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.0;
+  }
+
+  :global(.stat-label) {
+    font-size: 0.96cqw;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  :global(.stat-value) {
+    font-size: 1.16cqw;
+    color: var(--ink-dark);
+    font-weight: 700;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.28cqw;
+  }
+
+  :global(.stat-delta) {
+    font-style: normal;
+    font-size: 0.98cqw;
+    font-weight: 700;
+    color: #1c7c36;
+  }
+
+  .stats-grid.is-compact :global(.stat-label) {
+    font-size: 0.85cqw;
+  }
+
+  .stats-grid.is-compact :global(.stat-value) {
+    font-size: 1.0cqw;
+  }
+
+  /* ==================== PANEL DE HABILIDADES (PEGADO DEBAJO DE STATS PRINCIPALES) ==================== */
+  .skills-panel {
+    width: 92%;
+    margin-top: 0.55cqw;
+    padding-top: 0.45cqw;
+    border-top: 0.1cqw dashed rgba(74, 47, 27, 0.32);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.38cqw;
+  }
+
+  .skills-icons-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6cqw;
+  }
+
+  .skills-icons-row.is-crowded {
+    flex-wrap: nowrap;
+    gap: 0.38cqw;
+  }
+
+  .skills-icons-row.is-crowded :global(.skill-hex-btn) {
+    width: 2.6cqw;
+    height: 2.3cqw;
+  }
+
+  :global(.skill-hex-btn) {
+    position: relative;
+    flex: 0 0 auto;
+    width: 2.95cqw;
+    height: 2.6cqw;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    opacity: 0.72;
+    transform: scale(0.95);
+    transition: transform 0.16s ease, opacity 0.16s ease, filter 0.16s ease;
+    filter: drop-shadow(0 0.18cqw 0.3cqw rgba(0, 0, 0, 0.35));
+  }
+
+  /* Imagen anclada a la caja del botón: skills (horizontales) y pasivas
+     (verticales) quedan del mismo alto y centradas, sin desbordar hacia abajo. */
+  :global(.skill-hex-btn img),
+  :global(.m-skill-hex-btn img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  :global(.skill-fallback-hex) {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    background: var(--ink-primary);
+    color: var(--parchment-light);
+    border-radius: 0.4cqw;
+    font-family: var(--font-display);
+    font-size: 1.0cqw;
+    font-weight: 800;
+  }
+
+  :global(.skill-hex-btn:hover),
+  :global(.skill-hex-btn:focus-visible) {
+    opacity: 0.95;
+    transform: scale(1.05);
+  }
+
+  :global(.skill-hex-btn.is-active) {
+    opacity: 1;
+    transform: scale(1.1);
+    filter:
+      drop-shadow(0 0 0.32cqw var(--gold-bright))
+      drop-shadow(0 0.2cqw 0.35cqw rgba(0, 0, 0, 0.45));
+  }
+
+  .skill-detail-box {
+    width: 100%;
+    background: rgba(186, 146, 86, 0.14);
+    border: 0.09cqw solid rgba(74, 47, 27, 0.22);
+    border-radius: 0.5cqw;
+    padding: 0.32cqw 0.6cqw 0.42cqw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25cqw;
+  }
+
+  .skill-detail-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.5cqw;
+    flex-wrap: wrap;
+  }
+
+  .skill-title {
+    font-size: 1.25cqw;
+    font-weight: 700;
+    color: var(--ink-primary);
+    line-height: 1;
+  }
+
+  .skill-meta {
+    font-size: 0.95cqw;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .skill-stats-grid {
+    gap: 0.22cqw 1.3cqw;
+  }
+
+  .skill-stats-grid.is-ultra-compact {
+    gap: 0.1cqw 0.9cqw;
+  }
+
+  .skill-stats-grid.is-ultra-compact :global(.stat-icon) {
+    width: 1.05cqw;
+    height: 1.05cqw;
+  }
+
+  .skill-stats-grid.is-ultra-compact :global(.stat-label) {
+    font-size: 0.78cqw;
+  }
+
+  .skill-stats-grid.is-ultra-compact :global(.stat-value) {
+    font-size: 0.92cqw;
+  }
+
+  :global(.skills-divider) {
+    width: 0.14cqw;
+    height: 2.1cqw;
+    background: rgba(74, 47, 27, 0.38);
+    border-radius: 999px;
+    margin: 0 0.2cqw;
+  }
+
+  .skill-desc {
+    font-size: 1.08cqw;
+    font-weight: 600;
+    color: var(--ink-dark);
+    text-align: center;
+    line-height: 1.15;
+    padding: 0 0.4cqw;
+  }
+
+  /* Vista vacía de Enemigos y Arenas */
+  .enemies-empty-left {
+    position: absolute;
+    top: 32%;
+    left: 23%;
+    width: 25%;
+    text-align: center;
+    font-family: var(--font-hand);
+    font-size: 1.6cqw;
+    color: var(--ink-primary);
+    display: flex;
+    flex-direction: column;
+    gap: 1cqw;
+  }
+
+  .enemies-empty-right {
+    justify-content: center;
+    text-align: center;
+    font-size: 1.5cqw;
+    padding: 0 1.2cqw;
+  }
+
+  /* ==================== MÓVIL VERTICAL (< 768px) ==================== */
+  .mobile-almanac {
+    display: none;
+  }
+
+  @media (max-width: 767px) and (orientation: portrait) {
+    .desktop-almanac {
+      display: none;
+    }
+
+    .mobile-almanac {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, #382213 0%, #140e09 85%);
+      padding: 1rem;
+      gap: 0.9rem;
+    }
+
+    .mobile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--parchment-light);
+    }
+
+    .mobile-header h1 {
+      font-family: var(--font-hand);
+      font-size: 2.1rem;
+    }
+
+    .mobile-back {
+      background: var(--wood-btn);
+      color: var(--parchment-light);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      border: 2px solid #3a210f;
+    }
+
+    .mobile-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+
+    .m-section-btn {
+      padding: 0.6rem;
+      border-radius: 10px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      background: rgba(246, 231, 193, 0.15);
+      color: var(--parchment-mid);
+      border: 2px solid rgba(246, 231, 193, 0.25);
+    }
+
+    .m-section-btn.is-active {
+      background: var(--parchment-light);
+      color: var(--ink-dark);
+      border-color: var(--gold-border);
+    }
+
+    .mobile-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .mobile-filters {
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+
+    .m-filter-pill {
+      white-space: nowrap;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      background: rgba(246, 231, 193, 0.15);
+      color: var(--parchment-light);
+    }
+
+    .m-filter-pill.is-active {
+      background: var(--gold-bright);
+      color: var(--ink-dark);
+    }
+
+    .mobile-tower-strip {
+      display: flex;
+      gap: 0.6rem;
+      overflow-x: auto;
+      padding: 0.35rem 0.15rem;
+    }
+
+    :global(.m-strip-card) {
+      flex: 0 0 84px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.4rem;
+      border-radius: 10px;
+      background: var(--parchment-mid);
+      border: 2px solid #8a623a;
+      color: var(--ink-dark);
+    }
+
+    :global(.m-strip-card.is-selected) {
+      background: var(--gold-bright);
+      border-color: #fff3b0;
+      box-shadow: 0 0 12px var(--gold-glow);
+    }
+
+    :global(.m-strip-card img) {
+      width: 58px;
+      height: 58px;
+      padding: 3px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--fr-dark);
+      background: linear-gradient(160deg, var(--fr-light) 0%, var(--fr-mid) 45%, var(--fr-dark) 100%);
+    }
+
+    :global(.m-strip-card span) {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .mobile-detail-card {
+      background: linear-gradient(180deg, var(--parchment-light) 0%, var(--parchment-mid) 100%);
+      border: 3px solid #724725;
+      border-radius: 14px;
+      padding: 1.15rem;
+      color: var(--ink-dark);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .mobile-detail-card h2 {
+      font-family: var(--font-hand);
+      font-size: 2rem;
+      text-align: center;
+      color: var(--ink-primary);
+      line-height: 1.05;
+    }
+
+    .mobile-level-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin: 0.65rem 0;
+    }
+
+    .m-lvl-btn {
+      padding: 0.35rem 0.9rem;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      background: rgba(74, 47, 27, 0.12);
+      color: var(--ink-primary);
+    }
+
+    .m-lvl-btn.is-active {
+      background: var(--ink-primary);
+      color: var(--parchment-light);
+    }
+
+    .mobile-card-lvl-box {
+      background: rgba(74, 47, 27, 0.09);
+      border: 1px solid rgba(74, 47, 27, 0.25);
+      border-radius: 10px;
+      padding: 0.6rem 0.8rem;
+      margin-bottom: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .m-card-lvl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .m-presets {
+      display: flex;
+      gap: 0.3rem;
+    }
+
+    .m-preset-btn {
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.5);
+      color: var(--ink-primary);
+    }
+
+    .m-preset-btn.is-active {
+      background: var(--ink-primary);
+      color: var(--parchment-light);
+    }
+
+    .mobile-card-lvl-box input[type='range'] {
+      width: 100%;
+      accent-color: var(--ink-primary);
+    }
+
+    .mobile-preview-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 0.9rem;
+    }
+
+    .m-preview-img {
+      width: 112px;
+      height: 112px;
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--fr-dark);
+      background: linear-gradient(160deg, var(--fr-light) 0%, var(--fr-mid) 45%, var(--fr-dark) 100%);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+    }
+
+    .mobile-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem 0.75rem;
+      font-family: var(--font-hand);
+    }
+
+    .mobile-stats-grid :global(.stat-icon) {
+      width: 26px;
+      height: 26px;
+    }
+
+    .mobile-stats-grid :global(.stat-label) {
+      font-size: 1.05rem;
+    }
+
+    .mobile-stats-grid :global(.stat-value) {
+      font-size: 1.3rem;
+    }
+
+    .mobile-stats-grid :global(.stat-delta) {
+      font-size: 1.1rem;
+    }
+
+    .m-skills-panel {
+      margin-top: 1rem;
+      padding-top: 0.9rem;
+      border-top: 2px dashed rgba(74, 47, 27, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .m-skills-icons-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+
+    :global(.m-skill-hex-btn) {
+      position: relative;
+      flex: 0 0 auto;
+      padding: 0;
+      width: 48px;
+      height: 42px;
+      opacity: 0.7;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    :global(.m-skill-hex-btn.is-active) {
+      opacity: 1;
+      transform: scale(1.12);
+      filter: drop-shadow(0 0 6px var(--gold-bright));
+    }
+
+    .m-skill-box {
+      background: rgba(74, 47, 27, 0.08);
+      border-radius: 10px;
+      padding: 0.75rem;
+    }
+
+    :global(.m-skills-divider) {
+      width: 2px;
+      height: 32px;
+      background: rgba(74, 47, 27, 0.35);
+      border-radius: 999px;
+      align-self: center;
+      margin: 0 0.25rem;
+    }
+
+    .m-skill-desc {
+      font-family: var(--font-hand);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--ink-dark);
+      margin-bottom: 0.4rem;
+      line-height: 1.2;
+    }
+
+    .m-skill-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.5rem;
+      font-family: var(--font-hand);
+    }
+
+    .m-skill-head h3 {
+      font-size: 1.55rem;
+      color: var(--ink-primary);
+    }
+
+    .m-skill-head span {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Almanaque y directorio comunitario en español de Kingdom Rush Battles: torres, héroes, enemigos, hechizos y más.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/webp" href="/assets/ui/logo-krb.webp" />
+    <title>{title} | Kingdom Rush Battles</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
