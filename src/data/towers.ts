@@ -3523,7 +3523,7 @@ export const TOWERS: TowerEntry[] = [
         "maxDmg": 52.5,
         "isAreaDamage": true,
         "damageType": "Físico",
-        "range": 160
+        "range": 150
       },
       {
         "level": 2,
@@ -3536,7 +3536,7 @@ export const TOWERS: TowerEntry[] = [
         "maxDmg": 84,
         "isAreaDamage": true,
         "damageType": "Físico",
-        "range": 160
+        "range": 155
       },
       {
         "level": 3,
