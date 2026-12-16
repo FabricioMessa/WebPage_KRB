@@ -171,9 +171,9 @@ const initialCardLvl = 1;
                   <div class="stat-details">
                     <span class="stat-label">{st.label}</span>
                     <span class="stat-value">
-                      {scaled ? scaled.value : st.fixedValue}
-                      {scaled && scaled.nextDelta !== null && (
-                        <em class="stat-delta">+{scaled.nextDelta}</em>
+                      {scaled ? `${scaled.value}${st.suffix ?? ''}` : st.fixedValue}
+                      {scaled && scaled.nextDelta !== null && scaled.nextDelta !== 0 && (
+                        <em class="stat-delta">+{scaled.nextDelta}{st.suffix ?? ''}</em>
                       )}
                     </span>
                   </div>
@@ -332,6 +332,7 @@ const initialCardLvl = 1;
     curve?: GrowthCurve;
     customRate?: number;
     recordedAtLevel?: number;
+    suffix?: string;
   }
 
   interface SkillStat {
@@ -343,6 +344,7 @@ const initialCardLvl = 1;
     baseValuesByTier?: [number, number, number];
     curve?: GrowthCurve;
     customRate?: number;
+    customRatesByTier?: [number, number, number];
     linearStep?: number;
     linearStepsByTier?: [number, number, number];
     capAtLevel?: number;
@@ -482,9 +484,12 @@ const initialCardLvl = 1;
             st.recordedAtLevel ?? 11,
             st.customRate
           );
+          const sfx = st.suffix ?? '';
           const deltaHtml =
-            scaled.nextDelta !== null ? ` <em class="stat-delta">+${scaled.nextDelta}</em>` : '';
-          valHtml = `${scaled.value}${deltaHtml}`;
+            scaled.nextDelta !== null && scaled.nextDelta !== 0
+              ? ` <em class="stat-delta">+${scaled.nextDelta}${sfx}</em>`
+              : '';
+          valHtml = `${scaled.value}${sfx}${deltaHtml}`;
         }
         return `
           <div class="stat-item">
@@ -505,6 +510,7 @@ const initialCardLvl = 1;
       .map((st) => {
         const resolvedFixed = st.fixedValuesByTier ? st.fixedValuesByTier[tierIdx] : st.fixedValue;
         const resolvedBase = st.baseValuesByTier ? st.baseValuesByTier[tierIdx] : st.baseValue;
+        const resolvedRate = st.customRatesByTier ? st.customRatesByTier[tierIdx] : st.customRate;
         const resolvedStep = st.linearStepsByTier ? st.linearStepsByTier[tierIdx] : st.linearStep;
 
         let valHtml = resolvedFixed ?? '';
@@ -514,7 +520,7 @@ const initialCardLvl = 1;
             ? st.milestoneLevelsByTier[tierIdx]
             : st.milestoneLevels;
           if (milestones !== undefined) {
-            const normalRate = st.customRate ?? CURVE_RATES[st.curve ?? 'damage15'];
+            const normalRate = resolvedRate ?? CURVE_RATES[st.curve ?? 'damage15'];
             const ms = computeMilestoneStat(
               resolvedBase,
               selectedCardLevel,
@@ -550,11 +556,11 @@ const initialCardLvl = 1;
               selectedCardLevel,
               st.curve ?? 'damage15',
               recordedAtLevel,
-              st.customRate
+              resolvedRate
             );
             const deltaHtml =
-              scaled.nextDelta !== null
-                ? ` <em class="stat-delta">+${scaled.nextDelta}</em>`
+              scaled.nextDelta !== null && scaled.nextDelta !== 0
+                ? ` <em class="stat-delta">+${scaled.nextDelta}${suffix}</em>`
                 : '';
             valHtml = `${scaled.value}${suffix}${deltaHtml}`;
           }

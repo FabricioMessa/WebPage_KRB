@@ -20,6 +20,8 @@ export interface SkillStatDef {
   curve?: GrowthCurve;
   /** Optional custom exponential multiplier per card level (e.g. 1.09 for +9%/lvl) */
   customRate?: number;
+  /** Same as `customRate` but per tower construction tier [Nv.1, Nv.2, Nv.3] */
+  customRatesByTier?: [number, number, number];
   /** Optional linear additive increment per card level (e.g. 0.2 for +0.2s per level) */
   linearStep?: number;
   /** Same as `linearStep` but per tower construction tier [Nv.1, Nv.2, Nv.3] */
@@ -62,6 +64,10 @@ export interface TowerLevelStats {
   health?: number;
   healthRate?: number;
   armor?: string;
+  /** Armor % that scales with card level (use instead of `armor`) */
+  armorPercent?: number;
+  /** Per-card-level multiplier for `armorPercent` (e.g. 1.0204) */
+  armorRate?: number;
   meleeSpeed?: number;
   meleeMinDmg?: number;
   meleeMaxDmg?: number;
@@ -97,6 +103,7 @@ export interface ScalableStatItem {
   curve?: GrowthCurve;
   customRate?: number;
   recordedAtLevel?: number;
+  suffix?: string;
 }
 
 export interface HeroEntry {

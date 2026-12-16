@@ -79,7 +79,16 @@ export function buildTowerStatsList(tower: TowerEntry, lvl: TowerLevelStats): Sc
       recordedAtLevel,
     });
   }
-  if (lvl.armor !== undefined) {
+  if (lvl.armorPercent !== undefined) {
+    stats.push({
+      icon: '/assets/icons/armor.webp',
+      label: 'Armadura',
+      recordedValue: lvl.armorPercent,
+      customRate: lvl.armorRate,
+      recordedAtLevel,
+      suffix: '%',
+    });
+  } else if (lvl.armor !== undefined) {
     stats.push({
       icon: '/assets/icons/armor.webp',
       label: 'Armadura',

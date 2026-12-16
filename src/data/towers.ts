@@ -4136,5 +4136,241 @@ export const TOWERS: TowerEntry[] = [
         "stats": []
       }
     ]
+  },
+  {
+    "id": "denas",
+    "baseName": "Bastión de Denas",
+    "rarity": "legendary",
+    "recordedAtCardLevel": 1,
+    "tier": "A",
+    "category": "barrack",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Bastión de Denas Nivel 1",
+        "image": "/assets/towers/denas/tier-1.webp",
+        "cost": 90,
+        "unitCount": 3,
+        "health": 1100,
+        "healthRate": 1.10803,
+        "armorPercent": 23,
+        "armorRate": 1.0204,
+        "meleeSpeed": 1.2,
+        "meleeMinDmg": 110,
+        "meleeMaxDmg": 143
+      },
+      {
+        "level": 2,
+        "name": "Bastión de Denas Nivel 2",
+        "image": "/assets/towers/denas/tier-2.webp",
+        "cost": 180,
+        "unitCount": 3,
+        "health": 1430,
+        "armorPercent": 34,
+        "armorRate": 1.0204,
+        "meleeSpeed": 1.2,
+        "meleeMinDmg": 154,
+        "meleeMaxDmg": 187
+      },
+      {
+        "level": 3,
+        "name": "Bastión de Denas Nivel 3",
+        "image": "/assets/towers/denas/tier-3.webp",
+        "cost": 290,
+        "unitCount": 3,
+        "health": 1760,
+        "armorPercent": 46,
+        "armorRate": 1.0204,
+        "meleeSpeed": 1.2,
+        "meleeMinDmg": 187,
+        "meleeMaxDmg": 220
+      }
+    ],
+    "skills": [
+      {
+        "id": "royal-tribute",
+        "name": "Tributo regio",
+        "kind": "skill",
+        "icon": "/assets/towers/denas/skill-1.webp",
+        "scalesWithTowerTier": true,
+        "stats": [
+          {
+            "icon": "/assets/icons/buff.webp",
+            "label": "Mejora",
+            "fixedValuesByTier": [
+              "12%",
+              "17%",
+              "22%"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "royal-edict",
+        "name": "Edicto Real",
+        "kind": "skill",
+        "icon": "/assets/towers/denas/skill-2.webp",
+        "unlockNote": "Nivel 3",
+        "stats": [
+          {
+            "icon": "/assets/icons/cost.webp",
+            "label": "Costo",
+            "fixedValue": "160"
+          },
+          {
+            "icon": "/assets/icons/duration.webp",
+            "label": "Cooldown",
+            "fixedValue": "30s"
+          },
+          {
+            "icon": "/assets/icons/cooldown.webp",
+            "label": "Duración",
+            "fixedValue": "12s"
+          },
+          {
+            "icon": "/assets/icons/buff.webp",
+            "label": "Mejora de alcance",
+            "fixedValue": "34%"
+          },
+          {
+            "icon": "/assets/icons/buff.webp",
+            "label": "Mejora de daño",
+            "fixedValue": "54%"
+          },
+          {
+            "icon": "/assets/icons/unit-count.webp",
+            "label": "Cant. unidades",
+            "fixedValue": "4"
+          },
+          {
+            "icon": "/assets/icons/range.webp",
+            "label": "Alcance",
+            "fixedValue": "200"
+          }
+        ]
+      },
+      {
+        "id": "super-soldier-serum",
+        "name": "Suero de súper soldado",
+        "kind": "skill",
+        "icon": "/assets/towers/denas/skill-3.webp",
+        "unlockNote": "Nivel 3",
+        "stats": [
+          {
+            "icon": "/assets/icons/cost.webp",
+            "label": "Costo",
+            "fixedValue": "270"
+          },
+          {
+            "icon": "/assets/icons/duration.webp",
+            "label": "Cooldown",
+            "fixedValue": "60s"
+          },
+          {
+            "icon": "/assets/icons/health.webp",
+            "label": "Salud",
+            "baseValue": 12650,
+            "customRate": 1.127
+          },
+          {
+            "icon": "/assets/icons/armor.webp",
+            "label": "Armadura",
+            "fixedValue": "95%"
+          },
+          {
+            "icon": "/assets/icons/melee-speed.webp",
+            "label": "Vel. ataque",
+            "fixedValue": "2.5s"
+          },
+          {
+            "icon": "/assets/icons/melee-attack.webp",
+            "label": "Daño mínimo",
+            "baseValue": 660,
+            "customRate": 1.092506
+          },
+          {
+            "icon": "/assets/icons/melee-attack.webp",
+            "label": "Daño máximo",
+            "baseValue": 770,
+            "customRate": 1.092506
+          }
+        ]
+      },
+      {
+        "id": "royal-landing",
+        "name": "Desembarco Real",
+        "kind": "skill",
+        "icon": "/assets/towers/denas/skill-4.webp",
+        "scalesWithTowerTier": true,
+        "stats": [
+          {
+            "icon": "/assets/icons/health.webp",
+            "label": "Salud",
+            "baseValuesByTier": [
+              1320,
+              1760,
+              2090
+            ],
+            "customRatesByTier": [
+              1.10803,
+              1.10285,
+              1.10285
+            ]
+          },
+          {
+            "icon": "/assets/icons/armor.webp",
+            "label": "Armadura",
+            "baseValuesByTier": [
+              36,
+              47,
+              59
+            ],
+            "customRate": 1.0204,
+            "suffix": "%"
+          },
+          {
+            "icon": "/assets/icons/melee-speed.webp",
+            "label": "Vel. ataque",
+            "fixedValue": "1.2s"
+          },
+          {
+            "icon": "/assets/icons/melee-attack.webp",
+            "label": "Daño mínimo",
+            "baseValuesByTier": [
+              143,
+              176,
+              209
+            ],
+            "curve": "damage15"
+          },
+          {
+            "icon": "/assets/icons/melee-attack.webp",
+            "label": "Daño máximo",
+            "baseValuesByTier": [
+              187,
+              220,
+              253
+            ],
+            "curve": "damage15"
+          }
+        ]
+      },
+      {
+        "id": "denas-passive-1",
+        "name": "Resistencia Heroica",
+        "kind": "passive",
+        "icon": "/assets/towers/denas/passive-1.webp",
+        "description": "3% aumento en la salud del héroe.",
+        "stats": []
+      },
+      {
+        "id": "denas-passive-2",
+        "name": "Prisa de Infantería",
+        "kind": "passive",
+        "icon": "/assets/towers/denas/passive-2.webp",
+        "description": "3% aumento de la velocidad de los aliados.",
+        "stats": []
+      }
+    ]
   }
 ];
