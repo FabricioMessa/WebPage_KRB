@@ -151,6 +151,13 @@ export function buildTowerStatsList(tower: TowerEntry, lvl: TowerLevelStats): Sc
       fixedValue: lvl.damageType,
     });
   }
+  if (lvl.moveSpeed !== undefined) {
+    stats.push({
+      icon: '/assets/icons/speed.webp',
+      label: 'Velocidad',
+      fixedValue: String(lvl.moveSpeed),
+    });
+  }
   if (lvl.range !== undefined) {
     stats.push({
       icon: '/assets/icons/range.webp',
