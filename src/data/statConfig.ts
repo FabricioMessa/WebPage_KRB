@@ -194,6 +194,13 @@ export function buildTowerStatsList(tower: TowerEntry, lvl: TowerLevelStats): Sc
       fixedValue: String(lvl.range),
     });
   }
+  if (lvl.areaEffect !== undefined) {
+    stats.push({
+      icon: '/assets/icons/area-effect.webp',
+      label: 'Área de efecto',
+      fixedValue: String(lvl.areaEffect),
+    });
+  }
 
   return stats;
 }

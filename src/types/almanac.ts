@@ -89,6 +89,8 @@ export interface TowerLevelStats extends TroopStats {
   /** Movement speed of troops (barracks) */
   moveSpeed?: number;
   range?: number;
+  /** Area-of-effect radius of the attack (e.g. 80) */
+  areaEffect?: number;
 }
 
 export interface TowerEntry {

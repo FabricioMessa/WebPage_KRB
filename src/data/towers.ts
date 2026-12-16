@@ -4627,5 +4627,233 @@ export const TOWERS: TowerEntry[] = [
         "stats": []
       }
     ]
+  },
+  {
+    "id": "genio",
+    "baseName": "Dominios del Genio",
+    "rarity": "legendary",
+    "recordedAtCardLevel": 1,
+    "tier": "A",
+    "category": "artillery",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Dominios del Genio Nivel 1",
+        "image": "/assets/towers/genio/tier-1.webp",
+        "cost": 130,
+        "atkSpeed": 2,
+        "minDmg": 198,
+        "maxDmg": 275,
+        "isAreaDamage": true,
+        "damageType": "Artillería / Mágico",
+        "range": 160,
+        "areaEffect": 80
+      },
+      {
+        "level": 2,
+        "name": "Dominios del Genio Nivel 2",
+        "image": "/assets/towers/genio/tier-2.webp",
+        "cost": 225,
+        "atkSpeed": 1.9,
+        "minDmg": 286,
+        "maxDmg": 385,
+        "isAreaDamage": true,
+        "damageType": "Artillería / Mágico",
+        "range": 165,
+        "areaEffect": 80
+      },
+      {
+        "level": 3,
+        "name": "Dominios del Genio Nivel 3",
+        "image": "/assets/towers/genio/tier-3.webp",
+        "cost": 300,
+        "atkSpeed": 1.8,
+        "minDmg": 396,
+        "maxDmg": 440,
+        "isAreaDamage": true,
+        "damageType": "Artillería / Mágico",
+        "range": 170,
+        "areaEffect": 80
+      }
+    ],
+    "skills": [
+      {
+        "id": "genie-toll",
+        "name": "Peaje del Genio",
+        "kind": "skill",
+        "icon": "/assets/towers/genio/skill-1.webp",
+        "scalesWithTowerTier": true,
+        "stats": [
+          {
+            "icon": "/assets/icons/range.webp",
+            "label": "Alcance",
+            "fixedValuesByTier": [
+              "160",
+              "165",
+              "170"
+            ]
+          },
+          {
+            "icon": "/assets/icons/cost.webp",
+            "label": "Oro extra",
+            "baseValuesByTier": [
+              4,
+              14,
+              19
+            ],
+            "linearStep": 1,
+            "decimals": 0,
+            "suffix": "%"
+          },
+          {
+            "icon": "/assets/icons/cost.webp",
+            "label": "Oro mínimo",
+            "fixedValue": "50"
+          }
+        ]
+      },
+      {
+        "id": "ember-wish",
+        "name": "Deseo de Brasas",
+        "kind": "skill",
+        "icon": "/assets/towers/genio/skill-2.webp",
+        "unlockNote": "Nivel 3",
+        "stats": [
+          {
+            "icon": "/assets/icons/cost.webp",
+            "label": "Costo",
+            "fixedValue": "150"
+          },
+          {
+            "icon": "/assets/icons/dot.webp",
+            "label": "DOT mín",
+            "baseValue": 77,
+            "curve": "damage15"
+          },
+          {
+            "icon": "/assets/icons/dot.webp",
+            "label": "DOT máx",
+            "baseValue": 99,
+            "curve": "damage15"
+          },
+          {
+            "icon": "/assets/icons/cooldown.webp",
+            "label": "Duración",
+            "fixedValue": "10s"
+          }
+        ]
+      },
+      {
+        "id": "hello-goodbye",
+        "name": "Hola, Adiós",
+        "kind": "skill",
+        "icon": "/assets/towers/genio/skill-3.webp",
+        "unlockNote": "Nivel 3",
+        "stats": [
+          {
+            "icon": "/assets/icons/cost.webp",
+            "label": "Costo",
+            "fixedValue": "170"
+          },
+          {
+            "icon": "/assets/icons/duration.webp",
+            "label": "Cooldown",
+            "baseValue": 26,
+            "linearStep": -0.5,
+            "decimals": 0,
+            "suffix": "s"
+          },
+          {
+            "icon": "/assets/icons/unit-count.webp",
+            "label": "Unid. afectadas",
+            "fixedValue": "2"
+          },
+          {
+            "icon": "/assets/icons/cooldown.webp",
+            "label": "Duración",
+            "fixedValue": "10s"
+          }
+        ]
+      },
+      {
+        "id": "miraculous-wonders",
+        "name": "Maravillas Milagrosas",
+        "kind": "skill",
+        "icon": "/assets/towers/genio/skill-4.webp",
+        "scalesWithTowerTier": true,
+        "stats": [
+          {
+            "icon": "/assets/icons/duration.webp",
+            "label": "Cooldown",
+            "baseValuesByTier": [
+              37,
+              35,
+              33
+            ],
+            "linearStep": -0.5,
+            "decimals": 0,
+            "suffix": "s"
+          },
+          {
+            "icon": "/assets/icons/unit-count.webp",
+            "label": "Torres afectadas",
+            "fixedValuesByTier": [
+              "1",
+              "1",
+              "2"
+            ]
+          },
+          {
+            "icon": "/assets/icons/cooldown.webp",
+            "label": "Duración (torres)",
+            "baseValuesByTier": [
+              2.7,
+              2.7,
+              3.7
+            ],
+            "linearStep": 0.05,
+            "decimals": 1,
+            "suffix": "s"
+          },
+          {
+            "icon": "/assets/icons/unit-count.webp",
+            "label": "Unid. afectadas",
+            "fixedValuesByTier": [
+              "1",
+              "2",
+              "3"
+            ]
+          },
+          {
+            "icon": "/assets/icons/cooldown.webp",
+            "label": "Duración (unidades)",
+            "baseValuesByTier": [
+              1.7,
+              2.7,
+              3.7
+            ],
+            "linearStep": 0.05,
+            "decimals": 1,
+            "suffix": "s"
+          }
+        ]
+      },
+      {
+        "id": "genio-passive-1",
+        "name": "Pulso de Aguja",
+        "kind": "passive",
+        "icon": "/assets/towers/genio/passive-1.webp",
+        "description": "4% disminución en los tiempos de reutilización de habilidades de todas las torres.",
+        "stats": []
+      },
+      {
+        "id": "genio-passive-2",
+        "name": "Revivir Heroico",
+        "kind": "passive",
+        "icon": "/assets/towers/genio/passive-2.webp",
+        "description": "6% disminución del tiempo de reaparición del héroe.",
+        "stats": []
+      }
+    ]
   }
 ];
