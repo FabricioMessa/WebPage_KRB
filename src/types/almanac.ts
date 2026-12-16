@@ -54,13 +54,8 @@ export interface TowerSkillDef {
   stats: SkillStatDef[];
 }
 
-export interface TowerLevelStats {
-  level: 1 | 2 | 3;
-  name: string;
-  image: string;
-  cost: number;
-  // Barrack / troop stats
-  unitCount?: number;
+/** Stats of a barrack unit; a tower may have a second unit type via `secondUnit` */
+export interface TroopStats {
   health?: number;
   healthRate?: number;
   armor?: string;
@@ -71,6 +66,19 @@ export interface TowerLevelStats {
   meleeSpeed?: number;
   meleeMinDmg?: number;
   meleeMaxDmg?: number;
+  /** Per-card-level multiplier for melee damage when it is not +15% (e.g. 1.081) */
+  meleeDmgRate?: number;
+}
+
+export interface TowerLevelStats extends TroopStats {
+  level: 1 | 2 | 3;
+  name: string;
+  image: string;
+  cost: number;
+  // Barrack / troop stats
+  unitCount?: number;
+  /** Second unit type of the barrack (e.g. a bigger mummy) */
+  secondUnit?: TroopStats;
   // Ranged / magic / artillery stats
   atkSpeed?: number;
   atkSpeedIcon?: 'ranged' | 'melee';

@@ -4372,5 +4372,260 @@ export const TOWERS: TowerEntry[] = [
         "stats": []
       }
     ]
+  },
+  {
+    "id": "momias",
+    "baseName": "Altar Maldito",
+    "rarity": "legendary",
+    "recordedAtCardLevel": 1,
+    "tier": "A",
+    "category": "barrack",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Altar Maldito Nivel 1",
+        "image": "/assets/towers/momias/tier-1.webp",
+        "cost": 85,
+        "health": 1210,
+        "healthRate": 1.10803,
+        "armor": "0%",
+        "meleeSpeed": 1.2,
+        "meleeMinDmg": 88,
+        "meleeMaxDmg": 132,
+        "meleeDmgRate": 1.081,
+        "secondUnit": {
+          "health": 2200,
+          "healthRate": 1.10803,
+          "armor": "0%",
+          "meleeSpeed": 2,
+          "meleeMinDmg": 220,
+          "meleeMaxDmg": 330,
+          "meleeDmgRate": 1.081
+        }
+      },
+      {
+        "level": 2,
+        "name": "Altar Maldito Nivel 2",
+        "image": "/assets/towers/momias/tier-2.webp",
+        "cost": 150,
+        "health": 1540,
+        "armor": "0%",
+        "meleeSpeed": 1.2,
+        "meleeMinDmg": 110,
+        "meleeMaxDmg": 154,
+        "meleeDmgRate": 1.081,
+        "secondUnit": {
+          "health": 2750,
+          "armor": "0%",
+          "meleeSpeed": 2,
+          "meleeMinDmg": 330,
+          "meleeMaxDmg": 385,
+          "meleeDmgRate": 1.081
+        }
+      },
+      {
+        "level": 3,
+        "name": "Altar Maldito Nivel 3",
+        "image": "/assets/towers/momias/tier-3.webp",
+        "cost": 280,
+        "health": 1980,
+        "armor": "0%",
+        "meleeSpeed": 1.2,
+        "meleeMinDmg": 140,
+        "meleeMaxDmg": 180,
+        "meleeDmgRate": 1.081,
+        "secondUnit": {
+          "health": 3300,
+          "armor": "0%",
+          "meleeSpeed": 2,
+          "meleeMinDmg": 450,
+          "meleeMaxDmg": 500,
+          "meleeDmgRate": 1.081
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "undying-curse",
+        "name": "Maldición Inmortal",
+        "kind": "skill",
+        "icon": "/assets/towers/momias/skill-1.webp",
+        "scalesWithTowerTier": true,
+        "stats": [
+          {
+            "icon": "/assets/icons/probability.webp",
+            "label": "Probabilidad",
+            "fixedValuesByTier": [
+              "15%",
+              "20%",
+              "25%"
+            ]
+          },
+          {
+            "icon": "/assets/icons/range.webp",
+            "label": "Alcance",
+            "fixedValuesByTier": [
+              "150",
+              "160",
+              "170"
+            ]
+          },
+          {
+            "icon": "/assets/icons/unit-count.webp",
+            "label": "Cant. unidades",
+            "fixedValue": "5"
+          }
+        ]
+      },
+      {
+        "id": "cursed-blood",
+        "name": "Sangre Maldita",
+        "kind": "skill",
+        "icon": "/assets/towers/momias/skill-2.webp",
+        "unlockNote": "Nivel 3",
+        "stats": [
+          {
+            "icon": "/assets/icons/cost.webp",
+            "label": "Costo",
+            "fixedValue": "130"
+          },
+          {
+            "icon": "/assets/icons/cooldown.webp",
+            "label": "Duración",
+            "fixedValue": "3s"
+          },
+          {
+            "icon": "/assets/icons/reduction.webp",
+            "label": "Debuff",
+            "fixedValue": "40%"
+          }
+        ]
+      },
+      {
+        "id": "ancient-sorcery",
+        "name": "Hechicería Ancestral",
+        "kind": "skill",
+        "icon": "/assets/towers/momias/skill-3.webp",
+        "unlockNote": "Nivel 3",
+        "stats": [
+          {
+            "icon": "/assets/icons/cost.webp",
+            "label": "Costo",
+            "fixedValue": "200"
+          },
+          {
+            "icon": "/assets/icons/attack-speed.webp",
+            "label": "Vel. ataque",
+            "fixedValue": "1.3s"
+          },
+          {
+            "icon": "/assets/icons/attack.webp",
+            "label": "Daño mínimo",
+            "baseValue": 165,
+            "curve": "damage15"
+          },
+          {
+            "icon": "/assets/icons/attack.webp",
+            "label": "Daño máximo",
+            "baseValue": 275,
+            "curve": "damage15"
+          },
+          {
+            "icon": "/assets/icons/range.webp",
+            "label": "Alcance",
+            "fixedValue": "170"
+          },
+          {
+            "icon": "/assets/icons/damage-type.webp",
+            "label": "Tipo de daño",
+            "fixedValue": "Magia"
+          }
+        ]
+      },
+      {
+        "id": "jackal-king-tribute",
+        "name": "Tributo al Rey Chacal",
+        "kind": "skill",
+        "icon": "/assets/towers/momias/skill-4.webp",
+        "scalesWithTowerTier": true,
+        "stats": [
+          {
+            "icon": "/assets/icons/duration.webp",
+            "label": "Cooldown",
+            "fixedValue": "60s"
+          },
+          {
+            "icon": "/assets/icons/cost.webp",
+            "label": "Costo",
+            "fixedValuesByTier": [
+              "150",
+              "110",
+              "80"
+            ]
+          },
+          {
+            "icon": "/assets/icons/health.webp",
+            "label": "Salud",
+            "baseValuesByTier": [
+              18700,
+              25300,
+              30800
+            ],
+            "customRate": 1.104
+          },
+          {
+            "icon": "/assets/icons/armor-magic.webp",
+            "label": "Resistencia mágica",
+            "fixedValue": "95%"
+          },
+          {
+            "icon": "/assets/icons/speed.webp",
+            "label": "Velocidad",
+            "fixedValue": "0.7"
+          },
+          {
+            "icon": "/assets/icons/melee-speed.webp",
+            "label": "Vel. ataque",
+            "fixedValue": "2.3s"
+          },
+          {
+            "icon": "/assets/icons/melee-attack.webp",
+            "label": "Daño mínimo",
+            "baseValuesByTier": [
+              385,
+              440,
+              495
+            ],
+            "customRate": 1.104
+          },
+          {
+            "icon": "/assets/icons/melee-attack.webp",
+            "label": "Daño máximo",
+            "baseValuesByTier": [
+              495,
+              550,
+              605
+            ],
+            "customRate": 1.104
+          }
+        ]
+      },
+      {
+        "id": "momias-passive-1",
+        "name": "Fuerza mágica",
+        "kind": "passive",
+        "icon": "/assets/towers/momias/passive-1.webp",
+        "description": "5% aumento del daño a las torres mágicas.",
+        "stats": []
+      },
+      {
+        "id": "momias-passive-2",
+        "name": "Explosión Mágica",
+        "kind": "passive",
+        "icon": "/assets/towers/momias/passive-2.webp",
+        "description": "5% aumento del daño de habilidades de torres mágicas.",
+        "stats": []
+      }
+    ]
   }
 ];

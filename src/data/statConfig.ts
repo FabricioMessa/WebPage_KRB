@@ -4,6 +4,7 @@ import type {
   TowerCategory,
   TowerEntry,
   TowerLevelStats,
+  TroopStats,
 } from '../types/almanac';
 
 export const CATEGORY_META: Record<TowerCategory, { label: string; icon: string }> = {
@@ -39,6 +40,72 @@ export const TIER_ICONS: Record<string, string> = {
   C: '/assets/icons/tier-a.webp',
 };
 
+/**
+ * Pushes the troop stats (health, armor, attack speed, damage) of a barrack unit.
+ * `tag` is appended to labels to tell a second unit apart (e.g. " (Unid. 2)").
+ */
+function pushTroopStats(
+  stats: ScalableStatItem[],
+  troop: TroopStats,
+  recordedAtLevel: number,
+  tag = ''
+): void {
+  if (troop.health !== undefined) {
+    stats.push({
+      icon: '/assets/icons/health.webp',
+      label: `Salud${tag}`,
+      recordedValue: troop.health,
+      curve: 'vitality10',
+      customRate: troop.healthRate,
+      recordedAtLevel,
+    });
+  }
+  if (troop.armorPercent !== undefined) {
+    stats.push({
+      icon: '/assets/icons/armor.webp',
+      label: `Armadura${tag}`,
+      recordedValue: troop.armorPercent,
+      customRate: troop.armorRate,
+      recordedAtLevel,
+      suffix: '%',
+    });
+  } else if (troop.armor !== undefined) {
+    stats.push({
+      icon: '/assets/icons/armor.webp',
+      label: `Armadura${tag}`,
+      fixedValue: troop.armor,
+    });
+  }
+  if (troop.meleeSpeed !== undefined) {
+    stats.push({
+      icon: '/assets/icons/melee-speed.webp',
+      label: tag ? `Vel. ataque${tag}` : 'Vel. Tropas',
+      fixedValue: `${troop.meleeSpeed}s`,
+    });
+  }
+  if (troop.meleeMinDmg !== undefined && troop.meleeMaxDmg !== undefined) {
+    const dmgTag = tag || ' (Tropa)';
+    stats.push(
+      {
+        icon: '/assets/icons/melee-attack.webp',
+        label: `Daño mín.${dmgTag}`,
+        recordedValue: troop.meleeMinDmg,
+        curve: 'damage15',
+        customRate: troop.meleeDmgRate,
+        recordedAtLevel,
+      },
+      {
+        icon: '/assets/icons/melee-attack.webp',
+        label: `Daño máx.${dmgTag}`,
+        recordedValue: troop.meleeMaxDmg,
+        curve: 'damage15',
+        customRate: troop.meleeDmgRate,
+        recordedAtLevel,
+      }
+    );
+  }
+}
+
 export function buildTowerStatsList(tower: TowerEntry, lvl: TowerLevelStats): ScalableStatItem[] {
   const cat = CATEGORY_META[tower.category];
   const recordedAtLevel = tower.recordedAtCardLevel ?? 11;
@@ -69,56 +136,9 @@ export function buildTowerStatsList(tower: TowerEntry, lvl: TowerLevelStats): Sc
       fixedValue: String(lvl.unitCount),
     });
   }
-  if (lvl.health !== undefined) {
-    stats.push({
-      icon: '/assets/icons/health.webp',
-      label: 'Salud',
-      recordedValue: lvl.health,
-      curve: 'vitality10',
-      customRate: lvl.healthRate,
-      recordedAtLevel,
-    });
-  }
-  if (lvl.armorPercent !== undefined) {
-    stats.push({
-      icon: '/assets/icons/armor.webp',
-      label: 'Armadura',
-      recordedValue: lvl.armorPercent,
-      customRate: lvl.armorRate,
-      recordedAtLevel,
-      suffix: '%',
-    });
-  } else if (lvl.armor !== undefined) {
-    stats.push({
-      icon: '/assets/icons/armor.webp',
-      label: 'Armadura',
-      fixedValue: lvl.armor,
-    });
-  }
-  if (lvl.meleeSpeed !== undefined) {
-    stats.push({
-      icon: '/assets/icons/melee-speed.webp',
-      label: 'Vel. Tropas',
-      fixedValue: `${lvl.meleeSpeed}s`,
-    });
-  }
-  if (lvl.meleeMinDmg !== undefined && lvl.meleeMaxDmg !== undefined) {
-    stats.push(
-      {
-        icon: '/assets/icons/melee-attack.webp',
-        label: 'Daño mín. (Tropa)',
-        recordedValue: lvl.meleeMinDmg,
-        curve: 'damage15',
-        recordedAtLevel,
-      },
-      {
-        icon: '/assets/icons/melee-attack.webp',
-        label: 'Daño máx. (Tropa)',
-        recordedValue: lvl.meleeMaxDmg,
-        curve: 'damage15',
-        recordedAtLevel,
-      }
-    );
+  pushTroopStats(stats, lvl, recordedAtLevel);
+  if (lvl.secondUnit) {
+    pushTroopStats(stats, lvl.secondUnit, recordedAtLevel, ' (Unid. 2)');
   }
 
   // Ranged / magic / artillery attributes
