@@ -3503,5 +3503,328 @@ export const TOWERS: TowerEntry[] = [
         "stats": []
       }
     ]
+  },
+  {
+    "id": "vampires",
+    "baseName": "Mansión Carmesí",
+    "rarity": "epic",
+    "recordedAtCardLevel": 1,
+    "tier": "A",
+    "category": "barrack",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Mansión Carmesí Nivel 1",
+        "image": "/assets/towers/vampires/tier-1.webp",
+        "cost": 70,
+        "unitCount": 2,
+        "health": 659.765,
+        "healthRate": 1.10803,
+        "armor": "0%",
+        "meleeSpeed": 1.2,
+        "meleeMinDmg": 165,
+        "meleeMaxDmg": 220,
+        "damageType": "Verdadero",
+        "moveSpeed": 2
+      },
+      {
+        "level": 2,
+        "name": "Mansión Carmesí Nivel 2",
+        "image": "/assets/towers/vampires/tier-2.webp",
+        "cost": 150,
+        "unitCount": 2,
+        "health": 1320,
+        "armor": "0%",
+        "meleeSpeed": 1.2,
+        "meleeMinDmg": 220,
+        "meleeMaxDmg": 275,
+        "damageType": "Verdadero",
+        "moveSpeed": 2
+      },
+      {
+        "level": 3,
+        "name": "Mansión Carmesí Nivel 3",
+        "image": "/assets/towers/vampires/tier-3.webp",
+        "cost": 290,
+        "unitCount": 3,
+        "health": 1430,
+        "armor": "0%",
+        "meleeSpeed": 0.8,
+        "meleeMinDmg": 275,
+        "meleeMaxDmg": 330,
+        "damageType": "Verdadero",
+        "moveSpeed": 3
+      }
+    ],
+    "skills": [
+      {
+        "id": "vampiric-drain",
+        "name": "Drenaje vampírico",
+        "kind": "skill",
+        "icon": "/assets/towers/vampires/skill-1.webp",
+        "scalesWithTowerTier": true,
+        "stats": [
+          {
+            "icon": "/assets/icons/health.webp",
+            "label": "HP Curado",
+            "fixedValuesByTier": ["30%", "40%", "50%"]
+          }
+        ]
+      },
+      {
+        "id": "blood-bite",
+        "name": "Mordisco Sangriento",
+        "kind": "skill",
+        "icon": "/assets/towers/vampires/skill-2.webp",
+        "unlockNote": "Nivel 3",
+        "stats": [
+          {
+            "icon": "/assets/icons/cost.webp",
+            "label": "Costo",
+            "fixedValue": "180"
+          },
+          {
+            "icon": "/assets/icons/duration.webp",
+            "label": "Cooldown",
+            "fixedValue": "17s"
+          },
+          {
+            "icon": "/assets/icons/area-effect.webp",
+            "label": "Área de efecto",
+            "fixedValue": "70"
+          },
+          {
+            "icon": "/assets/icons/cooldown.webp",
+            "label": "Duración",
+            "fixedValue": "3s"
+          },
+          {
+            "icon": "/assets/icons/area-damage.webp",
+            "label": "Daño de área",
+            "baseValue": 660,
+            "curve": "damage15"
+          },
+          {
+            "icon": "/assets/icons/area-damage.webp",
+            "label": "Daño de área máximo",
+            "baseValue": 770,
+            "curve": "damage15"
+          },
+          {
+            "icon": "/assets/icons/dot.webp",
+            "label": "DOT mín",
+            "baseValue": 110,
+            "curve": "damage15"
+          },
+          {
+            "icon": "/assets/icons/dot.webp",
+            "label": "DOT máx",
+            "baseValue": 220,
+            "curve": "damage15"
+          }
+        ]
+      },
+      {
+        "id": "bat-familiars",
+        "name": "Familiares Murciélago",
+        "kind": "skill",
+        "icon": "/assets/towers/vampires/skill-3.webp",
+        "unlockNote": "Nivel 3",
+        "stats": [
+          {
+            "icon": "/assets/icons/cost.webp",
+            "label": "Costo",
+            "fixedValue": "220"
+          },
+          {
+            "icon": "/assets/icons/duration.webp",
+            "label": "Cooldown",
+            "fixedValue": "29s"
+          },
+          {
+            "icon": "/assets/icons/unit-count.webp",
+            "label": "Cant. unidades",
+            "fixedValue": "1"
+          },
+          {
+            "icon": "/assets/icons/armor-magic.webp",
+            "label": "Resistencia mágica",
+            "fixedValue": "95%"
+          },
+          {
+            "icon": "/assets/icons/health.webp",
+            "label": "Salud",
+            "baseValue": 2530,
+            "curve": "damage15"
+          },
+          {
+            "icon": "/assets/icons/health.webp",
+            "label": "Salud Unid. 2",
+            "baseValue": 1320,
+            "curve": "damage15"
+          },
+          {
+            "icon": "/assets/icons/health.webp",
+            "label": "Salud Unid. 3",
+            "baseValue": 660,
+            "curve": "damage15"
+          },
+          {
+            "icon": "/assets/icons/speed.webp",
+            "label": "Velocidad",
+            "fixedValue": "0.8"
+          },
+          {
+            "icon": "/assets/icons/speed.webp",
+            "label": "Velocidad Unid. 2",
+            "fixedValue": "1.1"
+          },
+          {
+            "icon": "/assets/icons/speed.webp",
+            "label": "Velocidad Unid. 3",
+            "fixedValue": "1.4"
+          }
+        ]
+      },
+      {
+        "id": "vampires-passive",
+        "name": "Debilidad del invasor",
+        "kind": "passive",
+        "icon": "/assets/towers/vampires/passive-1.webp",
+        "description": "3% disminución del daño de los enemigos.",
+        "stats": []
+      }
+    ]
+  },
+  {
+    "id": "asasin",
+    "baseName": "Gremio de Asesinos",
+    "rarity": "epic",
+    "recordedAtCardLevel": 1,
+    "tier": "A",
+    "category": "barrack",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Gremio de Asesinos Nivel 1",
+        "image": "/assets/towers/asasin/tier-1.webp",
+        "cost": 75,
+        "unitCount": 2,
+        "health": 770,
+        "healthRate": 1.10803,
+        "armor": "0%",
+        "meleeSpeed": 0.6,
+        "meleeMinDmg": 165,
+        "meleeMaxDmg": 220
+      },
+      {
+        "level": 2,
+        "name": "Gremio de Asesinos Nivel 2",
+        "image": "/assets/towers/asasin/tier-2.webp",
+        "cost": 150,
+        "unitCount": 2,
+        "health": 990,
+        "armor": "0%",
+        "meleeSpeed": 0.6,
+        "meleeMinDmg": 297,
+        "meleeMaxDmg": 352
+      },
+      {
+        "level": 3,
+        "name": "Gremio de Asesinos Nivel 3",
+        "image": "/assets/towers/asasin/tier-3.webp",
+        "cost": 250,
+        "unitCount": 2,
+        "health": 1210,
+        "armor": "0%",
+        "meleeSpeed": 0.6,
+        "meleeMinDmg": 418,
+        "meleeMaxDmg": 440
+      }
+    ],
+    "skills": [
+      {
+        "id": "dodge",
+        "name": "Esquivar",
+        "kind": "skill",
+        "icon": "/assets/towers/asasin/skill-1.webp",
+        "scalesWithTowerTier": true,
+        "stats": [
+          {
+            "icon": "/assets/icons/probability.webp",
+            "label": "Probabilidad",
+            "fixedValuesByTier": ["30%", "45%", "60%"]
+          }
+        ]
+      },
+      {
+        "id": "pickpocket",
+        "name": "Robo al descuido",
+        "kind": "skill",
+        "icon": "/assets/towers/asasin/skill-2.webp",
+        "unlockNote": "Nivel 3",
+        "stats": [
+          {
+            "icon": "/assets/icons/cost.webp",
+            "label": "Costo",
+            "fixedValue": "120"
+          },
+          {
+            "icon": "/assets/icons/probability.webp",
+            "label": "Probabilidad",
+            "fixedValue": "30%"
+          },
+          {
+            "icon": "/assets/icons/cost.webp",
+            "label": "Oro Extra",
+            "fixedValue": "10"
+          }
+        ]
+      },
+      {
+        "id": "sneak-attack",
+        "name": "Ataque furtivo",
+        "kind": "skill",
+        "icon": "/assets/towers/asasin/skill-3.webp",
+        "unlockNote": "Nivel 3",
+        "stats": [
+          {
+            "icon": "/assets/icons/cost.webp",
+            "label": "Costo",
+            "fixedValue": "210"
+          },
+          {
+            "icon": "/assets/icons/duration.webp",
+            "label": "Cooldown",
+            "fixedValue": "28s"
+          },
+          {
+            "icon": "/assets/icons/probability.webp",
+            "label": "Probabilidad",
+            "fixedValue": "25%"
+          },
+          {
+            "icon": "/assets/icons/melee-attack.webp",
+            "label": "Daño mínimo",
+            "baseValue": 660,
+            "curve": "damage15"
+          },
+          {
+            "icon": "/assets/icons/melee-attack.webp",
+            "label": "Daño máximo",
+            "baseValue": 770,
+            "curve": "damage15"
+          }
+        ]
+      },
+      {
+        "id": "asasin-passive",
+        "name": "Fragilidad del Invasor",
+        "kind": "passive",
+        "icon": "/assets/towers/asasin/passive-1.webp",
+        "description": "3% disminución de la salud de los enemigos.",
+        "stats": []
+      }
+    ]
   }
 ];

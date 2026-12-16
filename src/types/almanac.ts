@@ -70,6 +70,8 @@ export interface TowerLevelStats {
   maxDmg?: number;
   isAreaDamage?: boolean;
   damageType?: string;
+  /** Movement speed of troops (barracks) */
+  moveSpeed?: number;
   range?: number;
 }
 
