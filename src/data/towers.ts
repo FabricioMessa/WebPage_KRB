@@ -3503,5 +3503,157 @@ export const TOWERS: TowerEntry[] = [
         "stats": []
       }
     ]
+  },
+  {
+    "id": "flute",
+    "baseName": "Encantador de Flauta",
+    "rarity": "rare",
+    "recordedAtCardLevel": 1,
+    "tier": "A",
+    "category": "artillery",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Encantador de Flauta Nivel 1",
+        "image": "/assets/towers/flute/tier-1.webp",
+        "cost": 80,
+        "atkSpeed": 3.4,
+        "atkSpeedIcon": "melee",
+        "minDmg": 31.5,
+        "maxDmg": 52.5,
+        "isAreaDamage": true,
+        "damageType": "Físico",
+        "range": 160
+      },
+      {
+        "level": 2,
+        "name": "Encantador de Flauta Nivel 2",
+        "image": "/assets/towers/flute/tier-2.webp",
+        "cost": 170,
+        "atkSpeed": 3.4,
+        "atkSpeedIcon": "melee",
+        "minDmg": 63,
+        "maxDmg": 84,
+        "isAreaDamage": true,
+        "damageType": "Físico",
+        "range": 160
+      },
+      {
+        "level": 3,
+        "name": "Encantador de Flauta Nivel 3",
+        "image": "/assets/towers/flute/tier-3.webp",
+        "cost": 260,
+        "atkSpeed": 3.4,
+        "atkSpeedIcon": "melee",
+        "minDmg": 105,
+        "maxDmg": 136.5,
+        "isAreaDamage": true,
+        "damageType": "Físico",
+        "range": 160
+      }
+    ],
+    "skills": [
+      {
+        "id": "snake-charm",
+        "name": "Encantamiento de serpientes",
+        "kind": "skill",
+        "icon": "/assets/towers/flute/skill-1.webp",
+        "scalesWithTowerTier": true,
+        "stats": [
+          {
+            "icon": "/assets/icons/cooldown.webp",
+            "label": "Duración",
+            "fixedValue": "3s"
+          },
+          {
+            "icon": "/assets/icons/dot.webp",
+            "label": "DOT mín",
+            "baseValuesByTier": [
+              21,
+              73.5,
+              141.75
+            ],
+            "curve": "damage15"
+          },
+          {
+            "icon": "/assets/icons/dot.webp",
+            "label": "DOT máx",
+            "baseValuesByTier": [
+              31.5,
+              84,
+              157.5
+            ],
+            "curve": "damage15"
+          }
+        ]
+      },
+      {
+        "id": "petrification",
+        "name": "Petrificación",
+        "kind": "skill",
+        "icon": "/assets/towers/flute/skill-2.webp",
+        "unlockNote": "Nivel 3",
+        "stats": [
+          {
+            "icon": "/assets/icons/cost.webp",
+            "label": "Costo",
+            "fixedValue": "140"
+          },
+          {
+            "icon": "/assets/icons/duration.webp",
+            "label": "Cooldown",
+            "fixedValue": "15s"
+          },
+          {
+            "icon": "/assets/icons/cooldown.webp",
+            "label": "Duración",
+            "fixedValue": "5s"
+          }
+        ]
+      },
+      {
+        "id": "basilisk",
+        "name": "Basilisco",
+        "kind": "skill",
+        "icon": "/assets/towers/flute/skill-3.webp",
+        "unlockNote": "Nivel 3",
+        "stats": [
+          {
+            "icon": "/assets/icons/cost.webp",
+            "label": "Costo",
+            "fixedValue": "150"
+          },
+          {
+            "icon": "/assets/icons/duration.webp",
+            "label": "Cooldown",
+            "fixedValue": "25s"
+          },
+          {
+            "icon": "/assets/icons/health.webp",
+            "label": "Salud",
+            "baseValue": 7350,
+            "customRate": 1.086749
+          },
+          {
+            "icon": "/assets/icons/armor-magic.webp",
+            "label": "Resistencia mágica",
+            "fixedValue": "95%"
+          },
+          {
+            "icon": "/assets/icons/speed.webp",
+            "label": "Velocidad",
+            "fixedValue": "0.8"
+          }
+        ]
+      },
+      {
+        "id": "flute-passive",
+        "name": "Explosión Mágica",
+        "kind": "passive",
+        "icon": "/assets/towers/flute/passive-1.webp",
+        "description": "3% aumento del daño de habilidades de torres mágicas.",
+        "stats": []
+      }
+    ]
   }
 ];
