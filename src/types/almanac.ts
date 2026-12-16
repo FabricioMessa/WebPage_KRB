@@ -22,6 +22,8 @@ export interface SkillStatDef {
   customRate?: number;
   /** Optional linear additive increment per card level (e.g. 0.2 for +0.2s per level) */
   linearStep?: number;
+  /** Same as `linearStep` but per tower construction tier [Nv.1, Nv.2, Nv.3] */
+  linearStepsByTier?: [number, number, number];
   /** Optional card level at which linear progression stops changing (e.g. 12 when cost caps at lvl 12) */
   capAtLevel?: number;
   decimals?: number;

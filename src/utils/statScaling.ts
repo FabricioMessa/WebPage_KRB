@@ -101,9 +101,13 @@ export function computeLinearStat(
     return { valueText: formatNum(currentRaw), nextDeltaText: null };
   }
 
-  const stepRounded = Math.round(stepPerLevel * factor) / factor;
+  // Delta between the displayed (rounded) values, so fractional steps such as
+  // +1/6 % per level show "+1" only on the level where the shown value changes.
+  const nextRaw =
+    Math.round((baseAtLvl1 + stepPerLevel * effectiveTarget) * factor) / factor;
+  const delta = Math.round((nextRaw - currentRaw) * factor) / factor;
   return {
     valueText: formatNum(currentRaw),
-    nextDeltaText: formatNum(stepRounded),
+    nextDeltaText: delta === 0 ? null : formatNum(delta),
   };
 }

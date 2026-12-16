@@ -344,6 +344,7 @@ const initialCardLvl = 1;
     curve?: GrowthCurve;
     customRate?: number;
     linearStep?: number;
+    linearStepsByTier?: [number, number, number];
     capAtLevel?: number;
     decimals?: number;
     suffix?: string;
@@ -504,6 +505,7 @@ const initialCardLvl = 1;
       .map((st) => {
         const resolvedFixed = st.fixedValuesByTier ? st.fixedValuesByTier[tierIdx] : st.fixedValue;
         const resolvedBase = st.baseValuesByTier ? st.baseValuesByTier[tierIdx] : st.baseValue;
+        const resolvedStep = st.linearStepsByTier ? st.linearStepsByTier[tierIdx] : st.linearStep;
 
         let valHtml = resolvedFixed ?? '';
         if (resolvedBase !== undefined) {
@@ -527,16 +529,16 @@ const initialCardLvl = 1;
                 ? ` <em class="stat-delta">${d > 0 ? '+' : ''}${d}${suffix}</em>`
                 : '';
             valHtml = `${ms.value}${suffix}${deltaHtml}`;
-          } else if (st.linearStep !== undefined) {
+          } else if (resolvedStep !== undefined) {
             const lin = computeLinearStat(
               resolvedBase,
               selectedCardLevel,
-              st.linearStep,
+              resolvedStep,
               recordedAtLevel,
               st.decimals ?? 1,
               st.capAtLevel
             );
-            const signPrefix = st.linearStep >= 0 ? '+' : '';
+            const signPrefix = lin.nextDeltaText?.startsWith('-') ? '' : '+';
             const deltaHtml =
               lin.nextDeltaText !== null
                 ? ` <em class="stat-delta">${signPrefix}${lin.nextDeltaText}${suffix}</em>`

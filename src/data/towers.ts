@@ -3978,5 +3978,163 @@ export const TOWERS: TowerEntry[] = [
         "stats": []
       }
     ]
+  },
+  {
+    "id": "ballesta",
+    "baseName": "Fuerte de Ballesteros",
+    "rarity": "epic",
+    "recordedAtCardLevel": 1,
+    "tier": "A",
+    "category": "ranged",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Fuerte de Ballesteros Nivel 1",
+        "image": "/assets/towers/ballesta/tier-1.webp",
+        "cost": 80,
+        "atkSpeed": 0.5,
+        "minDmg": 47.25,
+        "maxDmg": 57,
+        "damageType": "Físico",
+        "range": 165
+      },
+      {
+        "level": 2,
+        "name": "Fuerte de Ballesteros Nivel 2",
+        "image": "/assets/towers/ballesta/tier-2.webp",
+        "cost": 170,
+        "atkSpeed": 0.5,
+        "minDmg": 99,
+        "maxDmg": 110,
+        "damageType": "Físico",
+        "range": 175
+      },
+      {
+        "level": 3,
+        "name": "Fuerte de Ballesteros Nivel 3",
+        "image": "/assets/towers/ballesta/tier-3.webp",
+        "cost": 290,
+        "atkSpeed": 0.3,
+        "minDmg": 99,
+        "maxDmg": 110,
+        "damageType": "Físico",
+        "range": 180
+      }
+    ],
+    "skills": [
+      {
+        "id": "falconer",
+        "name": "Cetrero",
+        "kind": "skill",
+        "icon": "/assets/towers/ballesta/skill-1.webp",
+        "scalesWithTowerTier": true,
+        "stats": [
+          {
+            "icon": "/assets/icons/probability.webp",
+            "label": "Probabilidad",
+            "baseValuesByTier": [
+              2.333333,
+              4.6,
+              7.6
+            ],
+            "linearStepsByTier": [
+              0.166667,
+              0.1,
+              0.1
+            ],
+            "decimals": 1,
+            "suffix": "%"
+          },
+          {
+            "icon": "/assets/icons/buff.webp",
+            "label": "Mejora de alcance",
+            "baseValuesByTier": [
+              4.333333,
+              6.333333,
+              8.333333
+            ],
+            "linearStep": 0.166667,
+            "decimals": 0,
+            "suffix": "%"
+          }
+        ]
+      },
+      {
+        "id": "barrage",
+        "name": "Aluvión",
+        "kind": "skill",
+        "icon": "/assets/towers/ballesta/skill-2.webp",
+        "unlockNote": "Nivel 3",
+        "stats": [
+          {
+            "icon": "/assets/icons/cost.webp",
+            "label": "Costo",
+            "fixedValue": "220"
+          },
+          {
+            "icon": "/assets/icons/duration.webp",
+            "label": "Cooldown",
+            "fixedValue": "15s"
+          },
+          {
+            "icon": "/assets/icons/unit-count.webp",
+            "label": "Golpes",
+            "fixedValue": "20"
+          },
+          {
+            "icon": "/assets/icons/attack.webp",
+            "label": "Daño mínimo",
+            "baseValue": 154,
+            "curve": "damage15"
+          },
+          {
+            "icon": "/assets/icons/attack.webp",
+            "label": "Daño máximo",
+            "baseValue": 176,
+            "curve": "damage15"
+          },
+          {
+            "icon": "/assets/icons/damage-type.webp",
+            "label": "Tipo de daño",
+            "fixedValue": "Físico"
+          }
+        ]
+      },
+      {
+        "id": "short-sight",
+        "name": "Vista corta",
+        "kind": "skill",
+        "icon": "/assets/towers/ballesta/skill-3.webp",
+        "unlockNote": "Nivel 3",
+        "stats": [
+          {
+            "icon": "/assets/icons/cost.webp",
+            "label": "Costo",
+            "fixedValue": "180"
+          },
+          {
+            "icon": "/assets/icons/reduction.webp",
+            "label": "Reducción de alcance",
+            "baseValue": 13,
+            "linearStep": 0.5,
+            "decimals": 1,
+            "suffix": "%"
+          },
+          {
+            "icon": "/assets/icons/reduction.webp",
+            "label": "Debuff",
+            "fixedValue": "20%"
+          }
+        ]
+      },
+      {
+        "id": "ballesta-passive",
+        "name": "Resistencia Heroica",
+        "kind": "passive",
+        "icon": "/assets/towers/ballesta/passive-1.webp",
+        "description": "3% aumento en la salud del héroe.",
+        "stats": []
+      }
+    ]
   }
 ];
